@@ -25,8 +25,8 @@ func httpStatus(s renderSpan) int {
 }
 
 // standardAnswer: a 4xx the gateway gave itself (gateway.error.source=gateway) is a standard answer of the gateway, not
-// a failure — the span is not ❌, not a problem and not a culprit; a 5xx stays a failure. Owner: «Стандартные ошибки
-// GATEWAY ошибками не считаются.»
+// a failure — the span is not ❌, not a problem and not a culprit; a 5xx stays a failure. The owner's rule: standard
+// errors of the gateway are not counted as errors.
 func standardAnswer(s renderSpan) bool {
 	if v, ok := s.attr(gatewaySourceKey); !ok || v != gatewaySource {
 		return false
