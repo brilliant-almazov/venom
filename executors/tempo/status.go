@@ -15,9 +15,6 @@ func (s renderSpan) attr(key string) (string, bool) {
 }
 
 func problem(s renderSpan) string {
-	if standardAnswer(s) {
-		return ""
-	}
 	var parts []string
 	if status(s) != "✅" {
 		parts = append(parts, "OTLP ERROR")
