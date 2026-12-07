@@ -26,8 +26,12 @@ func Culprit(body []byte) (service, span string, ok bool) {
 // grpcStatusKeys name the gRPC status code of a span: the semantic conventions before and after 1.26.
 var grpcStatusKeys = []string{"rpc.grpc.status_code", "rpc.response.status_code"}
 
-// failedSpan: the OTLP status of the span is error, or its gRPC status code is not OK.
+// failedSpan: the OTLP status of the span is error, or its gRPC status code is not OK; a standard answer of the
+// gateway (standardAnswer) never fails.
 func failedSpan(s renderSpan) bool {
+	if standardAnswer(s) {
+		return false
+	}
 	if status(s) != "✅" {
 		return true
 	}
