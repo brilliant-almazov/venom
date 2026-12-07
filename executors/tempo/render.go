@@ -219,11 +219,10 @@ func nanos(raw json.RawMessage) int64 {
 	return n
 }
 
-// status is ✅, or ❌ with the message for the error status code (2 or STATUS_CODE_ERROR); a standard answer of the
-// gateway (standardAnswer) is ✅.
+// status is ✅, or ❌ with the message for the error status code (2 or STATUS_CODE_ERROR).
 func status(s renderSpan) string {
 	code := strings.Trim(string(s.Status.Code), `"`)
-	if standardAnswer(s) || code != "2" && code != "STATUS_CODE_ERROR" {
+	if code != "2" && code != "STATUS_CODE_ERROR" {
 		return "✅"
 	}
 	return strings.TrimSpace("❌ " + s.Status.Message)
