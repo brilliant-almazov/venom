@@ -15,17 +15,15 @@ func (s renderSpan) attr(key string) (string, bool) {
 }
 
 func problem(s renderSpan) string {
+	if standardAnswer(s) {
+		return ""
+	}
 	var parts []string
 	if status(s) != "✅" {
 		parts = append(parts, "OTLP ERROR")
 	}
-	for _, k := range []string{"http.response.status_code", "http.status_code"} {
-		if v, ok := s.attr(k); ok {
-			if n, err := strconv.Atoi(v); err == nil && n >= 400 {
-				parts = append(parts, "http "+v)
-				break
-			}
-		}
+	if n := httpStatus(s); n >= 400 {
+		parts = append(parts, "http "+strconv.Itoa(n))
 	}
 	if v, ok := s.attr("rpc.response.status_code"); ok && v != "" && v != "OK" && v != "0" {
 		parts = append(parts, "grpc "+v)
