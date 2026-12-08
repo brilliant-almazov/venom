@@ -170,6 +170,17 @@ type executorWithZeroValueResult interface {
 	ZeroValueResult() interface{}
 }
 
+// ExecutorWithCallTimeout is an executor that reads the step timeout as the deadline of its own call and reports the
+// passed deadline in its result; such a step is not cut short by the step timeout.
+type ExecutorWithCallTimeout interface {
+	OwnsStepTimeout() bool
+}
+
+func ownsStepTimeout(e ExecutorRunner) bool {
+	x, ok := e.GetExecutor().(ExecutorWithCallTimeout)
+	return ok && x.OwnsStepTimeout()
+}
+
 type ExecutorWithSetup interface {
 	Setup(ctx context.Context, vars H) (context.Context, error)
 	TearDown(ctx context.Context) error

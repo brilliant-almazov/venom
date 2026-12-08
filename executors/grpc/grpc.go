@@ -83,6 +83,12 @@ type Executor struct {
 	// DataRepeat sets one request field to N items built from a template (DataRepeat.Expand); the result then keeps
 	// only request_size and request_sha256 of the request, not the request itself.
 	DataRepeat *DataRepeat `json:"data_repeat" yaml:"data_repeat" mapstructure:"data_repeat"`
+	// Timeout is the deadline of the call itself (connect_timeout bounds only the dial): whole or fractional seconds,
+	// or a Go duration such as 4s. A passed deadline ends the call with result.code 4 (DEADLINE_EXCEEDED).
+	Timeout interface{} `json:"timeout" yaml:"timeout" mapstructure:"timeout"`
+	// CancelAfterSend aborts a client stream once its last message is sent instead of closing it: the server sees the
+	// client cancel, result.code is 1 (CANCELLED).
+	CancelAfterSend bool `json:"cancel_after_send" yaml:"cancel_after_send" mapstructure:"cancel_after_send"`
 }
 
 // Result represents a step result
@@ -111,10 +117,13 @@ type customHandler struct {
 	formatter grpcurl.Formatter
 	target    *Result
 	err       error
+	method    *desc.MethodDescriptor
 }
 
 // OnResolveMethod is called with a descriptor of the method that is being invoked.
-func (*customHandler) OnResolveMethod(m *desc.MethodDescriptor) {}
+func (c *customHandler) OnResolveMethod(m *desc.MethodDescriptor) {
+	c.method = m
+}
 
 // OnSendHeaders is called with the request metadata that is being sent.
 func (*customHandler) OnSendHeaders(metadata.MD) {}
@@ -364,13 +373,24 @@ func (Executor) Run(ctx context.Context, step venom.TestStep) (interface{}, erro
 
 	// prepare custom handler to handle response
 	handle := customHandler{
-		formatter,
-		&result,
-		nil,
+		formatter: formatter,
+		target:    &result,
 	}
 
 	// invoke the gRPC
-	err = grpcurl.InvokeRPC(ctx, descSource, cc, e.Service+"/"+e.Method, headers, &handle, rf.Next)
+	callCtx, cancelCall, err := e.callContext(ctx)
+	if err != nil {
+		return nil, err
+	}
+
+	defer cancelCall()
+
+	supply := requestSupplier{next: rf.Next, handle: &handle, cancel: cancelCall, cancelAfterSend: e.CancelAfterSend}
+	err = grpcurl.InvokeRPC(callCtx, descSource, cc, e.Service+"/"+e.Method, headers, &handle, supply.supply)
+	if err != nil && supply.marshalErr != nil {
+		result.Err = supply.marshalErr.Error()
+		err = nil
+	}
 	if traceID != "" {
 		result.TraceID = traceID
 		wait := time.Duration(e.TraceWait) * time.Second

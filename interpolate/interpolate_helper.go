@@ -99,6 +99,44 @@ func init() {
 	// the sprig spellings toJson and toPrettyJson name the same helpers
 	InterpolateHelperFuncs["toJson"] = InterpolateHelperFuncs["toJSON"]
 	InterpolateHelperFuncs["toPrettyJson"] = InterpolateHelperFuncs["toPrettyJSON"]
+	InterpolateHelperFuncs["dict"] = dict
+}
+
+// dict builds a map from key and value pairs (sprig semantics): a key is taken as its text, a missing last value is "";
+// a map or list var is put in as its structure, any other var as its value.
+func dict(pairs ...interface{}) map[string]interface{} {
+	out := make(map[string]interface{}, len(pairs)/2)
+
+	for i := 0; i < len(pairs); i += 2 {
+		key := strval(varValue(pairs[i]))
+
+		if i+1 >= len(pairs) {
+			out[key] = ""
+
+			break
+		}
+
+		out[key] = varValue(pairs[i+1])
+	}
+
+	return out
+}
+
+func varValue(v interface{}) interface{} {
+	if structure, _, ok := structureOf(v); ok {
+		return structure
+	}
+
+	switch value := v.(type) {
+	case *val:
+		return (*value)["_"]
+
+	case val:
+		return value["_"]
+
+	default:
+		return v
+	}
 }
 
 // wrapHelpers to handle usage of val struct in interpolate.Do

@@ -612,6 +612,8 @@ Available helpers and some examples:
 - `b64dec`: the inverse of `b64enc`
 - `gzip`: the gzip bytes of a string, to chain with `b64enc`
 - `gunzip`: the inverse of `gzip`, a string
+- `dict`: a map from key and value pairs (sprig semantics); a map or list variable goes in as its structure, so
+  `{{ dict "routing_key" .rk "payload" (.msg | toJSON) | toJSON }}` builds a JSON envelope from YAML vars
 
 A readable payload, published gzip+base64, and read back in plain form:
 

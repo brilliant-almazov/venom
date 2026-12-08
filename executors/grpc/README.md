@@ -26,6 +26,8 @@ In your yaml file, you can use:
   - data optional: data to marshal to JSON and send as a request; a list sends a client stream, one message per item in order, then closes the stream and asserts the single response
   - headers optional: data to send as additional headers
   - connect_timeout optional: The maximum time, in seconds, to wait for connection to be established. Defaults to 10 seconds
+  - timeout optional: deadline of the call itself, in seconds or as a Go duration (4s, 500ms); a passed deadline ends the call with result.code 4 (DEADLINE_EXCEEDED), not with a step error
+  - cancel_after_send optional: a client stream is cancelled after its last message instead of being closed; the server sees the client cancel, result.code is 1 (CANCELLED)
   - default_fields optional: whether json formatter should emit default fields
   - include_text_separator optional: when protobuf string formatter is invoked to format multiple messages, all messages after the first one will be prefixed with character (0x1E)
   - tls_client_cert optional: a chain of certificates to identify the caller, first certificate in the chain is considered as the leaf, followed by intermediates. Setting it enables mutual TLS authentication. Set the PEM content or the path to the PEM file.
@@ -150,7 +152,23 @@ timeseconds
 
 - result.timeseconds: execution duration
 - result.executor.executor.script: script executed
-- result.err: if exists, this field contains error
+- result.err: if exists, this field contains error; a request that does not marshal (a string in an int field, an unknown field) is reported here, with no result.code, instead of failing the step
+
+```yaml
+- type: grpc
+  data: {shard: "abc"}
+  assertions:
+    - result.err ShouldNotBeEmpty
+- type: grpc
+  timeout: 4s
+  assertions:
+    - result.code ShouldEqual 4
+- type: grpc
+  data: [{header: {name: a.bin}}, {chunk: AAA}]
+  cancel_after_send: true
+  assertions:
+    - result.code ShouldEqual 1
+```
 - result.systemout: Standard Output of executed script
 - result.systemerr: Error Output of executed script
 - result.code: Exit Code

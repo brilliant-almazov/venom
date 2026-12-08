@@ -38,9 +38,21 @@ testcases:
           - result.err ShouldBeEmpty
 ```
 
+`allow_empty: true` makes a path that matches no file a result with `result.count` 0 instead of an error, so an
+empty directory can be asserted:
+
+```yaml
+  - type: readfile
+    path: /tmp/uploads/*
+    allow_empty: true
+    assertions:
+      - result.count ShouldEqual 0
+```
+
 ## Output
 
 ```yaml
+  result.count
   result.timeseconds
   result.content
   result.contentjson
@@ -50,6 +62,7 @@ testcases:
   result.mod.filename
 ```
 
+- result.count: number of files the path matched
 - result.timeseconds: execution duration
 - result.err: if the file does not exist, this field contains an error
 - result.content: content of the read file
