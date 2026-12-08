@@ -175,12 +175,14 @@ type TestCase struct {
 	TestStepResults []TestStepResult `json:"results" yaml:"-"`
 	TestSuiteVars   H                `json:"-" yaml:"-"`
 
-	computedVars    H        `json:"-" yaml:"-"`
+	computedVars H `json:"-" yaml:"-"`
+	// declaredVars are the vars written under the testcase itself; they override the vars of the testsuite.
+	declaredVars    H
 	computedVerbose []string `json:"-" yaml:"-"`
 	// traceDirs are the folders a run artifacts writer saved missing span trees to (AddTraceDir).
-	traceDirs []string
-	IsExecutor      bool     `json:"-" yaml:"-"`
-	IsEvaluated     bool     `json:"-" yaml:"-"`
+	traceDirs   []string
+	IsExecutor  bool `json:"-" yaml:"-"`
+	IsEvaluated bool `json:"-" yaml:"-"`
 
 	// Source line numbers extracted from YAML parsing (1-indexed)
 	SourceLine           int     `json:"-" yaml:"-"` // line of the testcase definition

@@ -529,7 +529,43 @@ Each user variable used in testsuite must be declared in this section. You can o
 - In variable definitions files, either specified on the command line `--var-from-file`.
 - As environment variables.
 
+### Testcase variables and structured values
 
+A testcase can declare its own `vars`; they override the testsuite variables of the same name for its steps.
+
+A map or list variable keeps its structure:
+- written as the whole value of a field, bare (`data: {{.payload}}`), the field gets the map or the list itself, numbers
+  stay numbers;
+- `{{.payload | toJSON}}` gives its JSON text, valid JSON with numbers kept as numbers;
+- each string of a step is filled on its own and encoded back, so a variable with quotes or newlines (an XML body)
+  reaches the step as written.
+
+```yaml
+name: structured
+vars:
+  order:
+    id: 7
+    items:
+      - sku: a-1
+        qty: 2
+
+testcases:
+- name: publish-the-order
+  vars:
+    header:
+      file: order.xml
+  steps:
+  - type: amqp
+    addrs: amqp://localhost:5672
+    clientType: producer
+    exchange: orders
+    messages:
+      - value: '{{.order | toJSON}}'   # {"id":7,"items":[{"qty":2,"sku":"a-1"}]}
+  - type: grpc
+    url: localhost:50051
+    method: files.v1.Files/Upload
+    data: {{.header}}
+```
 
 ### Variable helpers
 
@@ -570,8 +606,46 @@ Available helpers and some examples:
 - `coalesce`
 - `toJSON`
 - `toPrettyJSON`
-- `b64enc`
-- `b64dec` {{.result.bodyjson | b64enc}}
+- `toJSON`, `toPrettyJSON` of a map or list variable: its JSON, numbers kept as numbers; `toJson` and `toPrettyJson`
+  are the same helpers, so `{{ toJson .props }}` works too
+- `b64enc`: standard base64 of a string or of bytes, {{.result.bodyjson | b64enc}}
+- `b64dec`: the inverse of `b64enc`
+- `gzip`: the gzip bytes of a string, to chain with `b64enc`
+- `gunzip`: the inverse of `gzip`, a string
+
+A readable payload, published gzip+base64, and read back in plain form:
+
+```yaml
+name: readable-payload
+vars:
+  order_xml: |-
+    <order id="7">
+      <item sku="a-1">2</item>
+    </order>
+
+testcases:
+- name: publish-compressed
+  steps:
+  - type: amqp
+    addrs: amqp://localhost:5672
+    clientType: producer
+    exchange: orders
+    messages:
+      - value: '{{.order_xml | gzip | b64enc}}'
+  - type: amqp
+    addrs: amqp://localhost:5672
+    clientType: consumer
+    queue: orders
+    messageLimit: 1
+    vars:
+      body:
+        from: result.messages.messages0.value
+  - type: exec
+    script: printf '%s' '{{.body | b64dec | gunzip}}'
+    assertions:
+    - result.code ShouldEqual 0
+    - result.systemout ShouldContainSubstring '<item sku="a-1">2</item>'
+```
 - `escape`: replace ‘_‘, ‘/’, ‘.’ by ‘-’
 - `hashids`: {{hashids .salt 8 .n}} encodes n by hashids on the salt with a minimum length of 8
 

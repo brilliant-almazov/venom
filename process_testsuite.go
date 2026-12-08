@@ -284,7 +284,9 @@ func (v *Venom) parseTestCases(ts *TestSuite) ([]string, []string, error) {
 		tc.originalName = tc.Name
 		tc.number = i + 1
 		tc.Name = slug.Make(tc.Name)
+		tc.keepDeclaredVars()
 		tc.Vars = ts.Vars.Clone()
+		tc.Vars.AddAll(tc.declaredVars)
 		tc.Vars.Add("venom.testcase", tc.Name)
 
 		if len(tc.Skipped) == 0 {

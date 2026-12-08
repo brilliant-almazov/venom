@@ -23,7 +23,7 @@ In your yaml file, you can use:
   - url mandatory
   - service mandatory: service to call
   - method mandatory: list, describe, or method of the endpoint
-  - data optional: data to marshal to JSON and send as a request
+  - data optional: data to marshal to JSON and send as a request; a list sends a client stream, one message per item in order, then closes the stream and asserts the single response
   - headers optional: data to send as additional headers
   - connect_timeout optional: The maximum time, in seconds, to wait for connection to be established. Defaults to 10 seconds
   - default_fields optional: whether json formatter should emit default fields
@@ -52,6 +52,31 @@ testcases:
     assertions:
     - result.code ShouldEqual 0
     - result.systemoutjson.foo ShouldEqual bar
+```
+
+Example client stream (a header message, then chunk messages):
+
+```yaml
+
+name: Title of TestSuite
+vars:
+  header:
+    name: orders.xml
+    content_type: application/xml
+testcases:
+
+- name: client stream
+  steps:
+  - type: grpc
+    url: serverUrlWithoutHttp:8090
+    method: files.v1.Transformer/TransformFile
+    data:
+      - header: {{.header}}
+      - chunk: PG9yZGVy
+      - chunk: IGlkPSI3Ij4=
+    assertions:
+    - result.code ShouldEqual 0
+    - result.systemoutjson.status ShouldEqual DONE
 ```
 
 Example TLS:

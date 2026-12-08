@@ -200,6 +200,8 @@ func (v *Venom) readFiles(ctx context.Context, filesPath []string) (err error) {
 		content := string(quoteTemplateExpressions(btes))
 		if !v.AsWritten {
 			content, err = interpolate.Do(string(btes), vars)
+			// a bare {{.name}} the file did not fill (a testcase var) is quoted to parse; the step gets the var later
+			content = quoteBareWholeVars(content)
 		}
 		if err != nil {
 			return err

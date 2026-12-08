@@ -1,0 +1,10 @@
+syntax = "proto3";
+
+package demo.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/wrappers.proto";
+
+service Collector {
+  rpc Collect(stream google.protobuf.Struct) returns (google.protobuf.StringValue);
+}

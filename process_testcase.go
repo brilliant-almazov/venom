@@ -137,7 +137,9 @@ func (v *Venom) runTestCase(ctx context.Context, ts *TestSuite, tc *TestCase) {
 	ctx = context.WithValue(ctx, ContextKey("testcase"), tc.Name)
 
 	tc.TestSuiteVars = ts.Vars.Clone()
+	tc.keepDeclaredVars()
 	tc.Vars = ts.Vars.Clone()
+	tc.Vars.AddAll(tc.declaredVars)
 	tc.Vars.Add("venom.testcase", tc.Name)
 	tc.Vars.AddAll(ts.ComputedVars)
 	tc.Vars.Add("venom.testcase.totalSteps", len(tc.RawTestSteps))
@@ -255,30 +257,23 @@ loopRawTestSteps:
 				vars[k] = content
 			}
 
-			// the value of each var can contains a double-quote -> "
-			// if the value is not escaped, it will be used as is, and the json sent to unmarshall will be incorrect.
-			// This also avoids injections into the json structure of a step.
-			// A newline, carriage return or tab is escaped the same way: raw in the JSON of the step, YAML folds it into a
-			// space and a multi-line var (a health output given as a baseline) reaches the step as one line.
+			// each string of the step is interpolated on its own and encoded back as JSON, so a var or a helper output
+			// with quotes, newlines or binary-safe text reaches the step as written; a field that is a map or list var
+			// as a whole gets the structure of the var
+			content, err := interpolateStep(rawStep, vars)
+			if err != nil {
+				tsResult.appendError(err)
+				Error(ctx, "unable to interpolate step: %v", err)
+				return
+			}
+
+			// the input vars of the step result are kept escaped as before
 			for i := range vars {
 				if strings.ContainsAny(vars[i], "\"\n\r\t") {
 					x := strconv.Quote(vars[i])
 					x = strings.TrimPrefix(x, `"`)
 					x = strings.TrimSuffix(x, `"`)
 					vars[i] = x
-				}
-			}
-
-			var content string
-			for i := 0; i < 10; i++ {
-				content, err = interpolate.Do(string(rawStep), vars)
-				if err != nil {
-					tsResult.appendError(err)
-					Error(ctx, "unable to interpolate step: %v", err)
-					return
-				}
-				if !strings.Contains(content, "{{") {
-					break
 				}
 			}
 
