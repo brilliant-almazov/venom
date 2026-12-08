@@ -41,15 +41,15 @@ type Executor struct {
 	URL                  string `json:"url" yaml:"url"`
 	Service              string `json:"service" yaml:"service"`
 	Method               string `json:"method" yaml:"method"`
-	JSONDefaultFields    bool   `json:"default_fields" yaml:"default_fields"`
-	IncludeTextSeparator bool   `json:"include_text_separator" yaml:"include_text_separator"`
+	JSONDefaultFields    bool   `json:"default_fields" yaml:"default_fields" mapstructure:"default_fields"`
+	IncludeTextSeparator bool   `json:"include_text_separator" yaml:"include_text_separator" mapstructure:"include_text_separator"`
 	// Data is the request: a map for one message, a list for a client stream (one message per item, sent in order,
 	// then the stream is closed), or a JSON text.
 	Data interface{} `json:"data" yaml:"data"`
 	// DataJSON: the request as JSON text (a templated body, a client stream of one object per line); wins over Data.
 	DataJSON        string            `json:"data_json" yaml:"data_json" mapstructure:"data_json"`
 	Headers         map[string]string `json:"headers" yaml:"headers"`
-	ConnectTimeout  *int64            `json:"connect_timeout" yaml:"connect_timeout"`
+	ConnectTimeout  *int64            `json:"connect_timeout" yaml:"connect_timeout" mapstructure:"connect_timeout"`
 	TLSClientCert   string            `json:"tls_client_cert" yaml:"tls_client_cert" mapstructure:"tls_client_cert"`
 	TLSClientKey    string            `json:"tls_client_key" yaml:"tls_client_key" mapstructure:"tls_client_key"`
 	TLSRootCA       string            `json:"tls_root_ca" yaml:"tls_root_ca" mapstructure:"tls_root_ca"`
