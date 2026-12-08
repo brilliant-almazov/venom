@@ -128,7 +128,7 @@ func (v *Venom) RunTestStep(ctx context.Context, e ExecutorRunner, tc *TestCase,
 func (v *Venom) runTestStepExecutor(ctx context.Context, e ExecutorRunner, tc *TestCase, ts *TestStepResult, step TestStep) (interface{}, error) {
 	ctx = context.WithValue(ctx, ContextKey("executor"), e.Name())
 
-	if e.TimeoutDuration() == 0 {
+	if e.TimeoutDuration() == 0 || ownsStepTimeout(e) {
 		if e.Type() == "user" {
 			return v.RunUserExecutor(ctx, e, tc, ts, step)
 		}

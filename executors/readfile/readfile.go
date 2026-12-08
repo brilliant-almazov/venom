@@ -31,6 +31,8 @@ func New() venom.Executor {
 // Executor represents a Test Exec
 type Executor struct {
 	Path string `json:"path,omitempty" yaml:"path,omitempty"`
+	// AllowEmpty: a path that matches no file is a result with count 0, not an error.
+	AllowEmpty bool `json:"allow_empty,omitempty" yaml:"allow_empty,omitempty" mapstructure:"allow_empty"`
 }
 
 // Result represents a step result
@@ -43,6 +45,8 @@ type Result struct {
 	Size        map[string]int64  `json:"size,omitempty" yaml:"size,omitempty"`
 	ModTime     map[string]int64  `json:"modtime,omitempty" yaml:"modtime,omitempty"`
 	Mod         map[string]string `json:"mod,omitempty" yaml:"mod,omitempty"`
+	// Count is the number of files the path matched.
+	Count int `json:"count" yaml:"count"`
 }
 
 // ZeroValueResult return an empty implementation of this executor result
@@ -104,7 +108,13 @@ func (e *Executor) readfile(ctx context.Context, workdir string) (Result, error)
 		return result, fmt.Errorf("Error reading files on path:%s :%s", absPath, errg)
 	}
 
+	result.Count = len(filesPath)
+
 	if len(filesPath) == 0 {
+		if e.AllowEmpty {
+			return result, nil
+		}
+
 		return result, fmt.Errorf("Invalid path '%s' or file not found", absPath)
 	}
 
