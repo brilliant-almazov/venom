@@ -71,8 +71,11 @@ testcases:
     value: {{.cpayload}}
   - type: recorder
     value: '{{.plain}}'
+  - type: recorder
+    value: '{{ toJson .payload }}'
 `)
-	require.Len(t, seen, 5)
+	require.Len(t, seen, 6)
+	assert.JSONEq(t, `{"a":1,"rows":[{"id":1}]}`, seen[5].(string), "toJson of a suite map var is its JSON")
 
 	assert.JSONEq(t, `{"a":1,"rows":[{"id":1}]}`, seen[0].(string), "toJSON of a suite map var is its JSON")
 	assert.JSONEq(t, `{"b":2,"xml":"<a x=\"1\"/>"}`, seen[1].(string), "toJSON of a testcase map var is its JSON")

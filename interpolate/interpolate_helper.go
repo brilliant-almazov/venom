@@ -96,6 +96,9 @@ func init() {
 	})
 	InterpolateHelperFuncs["toJSON"] = structuredEncoder{encode: toJSON, fallback: InterpolateHelperFuncs["toJSON"]}.call
 	InterpolateHelperFuncs["toPrettyJSON"] = structuredEncoder{encode: toPrettyJSON, fallback: InterpolateHelperFuncs["toPrettyJSON"]}.call
+	// the sprig spellings toJson and toPrettyJson name the same helpers
+	InterpolateHelperFuncs["toJson"] = InterpolateHelperFuncs["toJSON"]
+	InterpolateHelperFuncs["toPrettyJson"] = InterpolateHelperFuncs["toPrettyJSON"]
 }
 
 // wrapHelpers to handle usage of val struct in interpolate.Do

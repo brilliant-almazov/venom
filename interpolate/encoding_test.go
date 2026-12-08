@@ -62,4 +62,12 @@ func TestToJSONOfAMapVarRoundTrips(t *testing.T) {
 	rows, err := Do("{{.payload.rows | toJSON}}", vars)
 	require.NoError(t, err)
 	assert.JSONEq(t, `[{"id":1}]`, rows)
+
+	called, err := Do("{{ toJson .payload }}", vars)
+	require.NoError(t, err)
+	assert.JSONEq(t, `{"a":1,"rows":[{"id":1}]}`, called, "toJson called on a nested map var")
+
+	list, err := Do("{{ toJson .payload.rows }}", vars)
+	require.NoError(t, err)
+	assert.JSONEq(t, `[{"id":1}]`, list, "toJson called on a list var")
 }

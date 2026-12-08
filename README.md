@@ -606,7 +606,8 @@ Available helpers and some examples:
 - `coalesce`
 - `toJSON`
 - `toPrettyJSON`
-- `toJSON`, `toPrettyJSON` of a map or list variable: its JSON, numbers kept as numbers
+- `toJSON`, `toPrettyJSON` of a map or list variable: its JSON, numbers kept as numbers; `toJson` and `toPrettyJson`
+  are the same helpers, so `{{ toJson .props }}` works too
 - `b64enc`: standard base64 of a string or of bytes, {{.result.bodyjson | b64enc}}
 - `b64dec`: the inverse of `b64enc`
 - `gzip`: the gzip bytes of a string, to chain with `b64enc`
