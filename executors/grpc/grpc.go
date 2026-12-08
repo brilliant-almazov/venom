@@ -38,12 +38,14 @@ func New() venom.Executor {
 
 // Executor represents a Test Exec
 type Executor struct {
-	URL                  string                 `json:"url" yaml:"url"`
-	Service              string                 `json:"service" yaml:"service"`
-	Method               string                 `json:"method" yaml:"method"`
-	JSONDefaultFields    bool                   `json:"default_fields" yaml:"default_fields"`
-	IncludeTextSeparator bool                   `json:"include_text_separator" yaml:"include_text_separator"`
-	Data                 map[string]interface{} `json:"data" yaml:"data"`
+	URL                  string `json:"url" yaml:"url"`
+	Service              string `json:"service" yaml:"service"`
+	Method               string `json:"method" yaml:"method"`
+	JSONDefaultFields    bool   `json:"default_fields" yaml:"default_fields"`
+	IncludeTextSeparator bool   `json:"include_text_separator" yaml:"include_text_separator"`
+	// Data is the request: a map for one message, a list for a client stream (one message per item, sent in order,
+	// then the stream is closed), or a JSON text.
+	Data interface{} `json:"data" yaml:"data"`
 	// DataJSON: the request as JSON text (a templated body, a client stream of one object per line); wins over Data.
 	DataJSON        string            `json:"data_json" yaml:"data_json" mapstructure:"data_json"`
 	Headers         map[string]string `json:"headers" yaml:"headers"`
@@ -190,12 +192,9 @@ func (Executor) Run(ctx context.Context, step venom.TestStep) (interface{}, erro
 	}
 
 	// prepare data
-	data, err := json.Marshal(e.Data)
+	data, err := e.body()
 	if err != nil {
-		return nil, fmt.Errorf("runGrpcurl: Cannot marshal request data: %s", err)
-	}
-	if e.DataJSON != "" {
-		data = []byte(e.DataJSON)
+		return nil, err
 	}
 	if e.Service == "" {
 		if i := strings.LastIndex(e.Method, "/"); i > 0 {
@@ -329,7 +328,7 @@ func (Executor) Run(ctx context.Context, step venom.TestStep) (interface{}, erro
 
 	if e.RequestFromReflection {
 		over := data
-		if e.DataJSON == "" && len(e.Data) == 0 {
+		if !e.hasData() {
 			over = nil
 		}
 		if data, err = requestFromReflection(descSource, e.Service, e.Method, e.Fill, over); err != nil {
@@ -340,6 +339,8 @@ func (Executor) Run(ctx context.Context, step venom.TestStep) (interface{}, erro
 		if data, err = e.DataRepeat.Expand(data); err != nil {
 			return nil, err
 		}
+	} else if messages, ok := e.streamed(); ok {
+		result.Request = messages
 	} else {
 		var sent interface{}
 		if venom.JSONUnmarshal(data, &sent) == nil {

@@ -5,7 +5,6 @@ package interpolate
 // Masterminds/sprig is licensed under the MIT License
 
 import (
-	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"net/url"
@@ -69,6 +68,8 @@ func init() {
 		"toPrettyJSON": toPrettyJSON,
 		"b64enc":       base64encode,
 		"b64dec":       base64decode,
+		"gzip":         gzipBytes,
+		"gunzip":       gunzipText,
 		"escape":       escape,
 		"stringQuote":  stringQuote,
 		"add": func(i ...interface{}) int64 {
@@ -93,6 +94,8 @@ func init() {
 		"dirname":   func(s string) string { return path.Dir(s) },
 		"basename":  func(s string) string { return path.Base(s) },
 	})
+	InterpolateHelperFuncs["toJSON"] = structuredEncoder{encode: toJSON, fallback: InterpolateHelperFuncs["toJSON"]}.call
+	InterpolateHelperFuncs["toPrettyJSON"] = structuredEncoder{encode: toPrettyJSON, fallback: InterpolateHelperFuncs["toPrettyJSON"]}.call
 }
 
 // wrapHelpers to handle usage of val struct in interpolate.Do
@@ -237,18 +240,6 @@ func toJSON(v interface{}) string {
 func toPrettyJSON(v interface{}) string {
 	output, _ := json.MarshalIndent(v, "", "  ")
 	return string(output)
-}
-
-func base64encode(v string) string {
-	return base64.StdEncoding.EncodeToString([]byte(v))
-}
-
-func base64decode(v string) string {
-	data, err := base64.StdEncoding.DecodeString(v)
-	if err != nil {
-		return err.Error()
-	}
-	return string(data)
 }
 
 func abbrev(width int, s string) string {
