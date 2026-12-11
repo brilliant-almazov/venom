@@ -374,7 +374,8 @@ testcases:
 	assert.NotContains(t, p, protocolNoTrace)
 }
 
-func TestProtocolTraceGateFailsWithoutTree(t *testing.T) {
+// A call whose span tree Tempo never gave is not failed for it: the protocol warns with the trace id (issue #37).
+func TestProtocolTraceGateWarnsWithoutTree(t *testing.T) {
 	dir := runProtocolSuite(t, `name: suite
 testcases:
 - name: untraced
@@ -384,9 +385,9 @@ testcases:
     trace_dir: %s/missing
 `, false)
 	p := readProtocol(t, dir, "untraced")
-	assert.Contains(t, p, protocolFailed)
-	assert.Contains(t, p, "trace 0af7651916cd43dd8448eb211c80319c returned by the call has no saved span tree")
-	assert.Contains(t, p, protocolNoTree)
+	assert.NotContains(t, p, protocolFailed)
+	assert.NotContains(t, p, "has no saved span tree")
+	assert.Contains(t, p, protocolNoTree+" 0af7651916cd43dd8448eb211c80319c")
 }
 
 func TestProtocolReadBackAfterWrite(t *testing.T) {

@@ -28,7 +28,7 @@ const (
 	protocolAfterStep      = "### step %d \"%s\" %s"
 	protocolMethodLine     = "- method: "
 	protocolNoTrace        = "no trace"
-	protocolNoTree         = "- trace not saved:"
+	protocolNoTree         = "- warning: trace not saved:"
 	protocolDBReadLine     = "- db read: step %d \"%s\" %s"
 	protocolNoDBRead       = "no database read in the testcase"
 	protocolWaitLine       = "- wait: step %d, %s s, %s"

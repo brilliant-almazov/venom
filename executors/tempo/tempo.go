@@ -13,7 +13,8 @@
 // With `search` and no trace_id the step finds traces by the Tempo search API (search.go); with `traceql` it returns
 // the matched spans of a TraceQL query.
 //
-// A trace is saved when GET <tempo_url>/api/traces/<trace_id> answers 200 with at least one batch (or resourceSpans).
+// A trace is saved when GET <tempo_url>/api/traces/<trace_id> answers 200 with at least one span: a trace with no span
+// yet is not ingested, and an empty tree is never written.
 // Save polls every 500 ms up to `wait`; when the trace is not ingested yet, a late fetch keeps polling in the background
 // (every 2 s up to LateWait) while the venom process lives, and the result says "late".
 package tempo
@@ -252,7 +253,7 @@ func fetch(ctx context.Context, tempoURL, id string) ([]byte, bool) {
 	if err != nil || resp.StatusCode != http.StatusOK {
 		return nil, false
 	}
-	return body, spanCount(body) > 0 || batches(body) > 0
+	return body, spanCount(body) > 0
 }
 
 type traceDoc struct {
@@ -273,11 +274,6 @@ func parse(body []byte) traceDoc {
 	var d traceDoc
 	_ = json.Unmarshal(body, &d)
 	return d
-}
-
-func batches(body []byte) int {
-	d := parse(body)
-	return len(d.Batches) + len(d.ResourceSpans)
 }
 
 func spanCount(body []byte) int {

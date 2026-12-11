@@ -71,6 +71,30 @@ func TestBuildRequestDefaults(t *testing.T) {
 		"limit": map[string]interface{}{"units": "1", "currency": "qa"}, "starts_at": "2026-01-01T00:00:00Z", "priority": float64(1)}, got)
 }
 
+// A fill path with an empty value leaves the field as built: an optional field stays out of the request, a singular
+// field keeps its default (issue #38).
+func TestBuildRequestSkipsEmptyFill(t *testing.T) {
+	e := billingSource(t)
+	src, err := e.fileSource("")
+	require.NoError(t, err)
+
+	raw, err := requestFromReflection(src, "billing.v1.RateSourceService", "CreateRateSource",
+		map[string]string{"note": "", "kind": ""}, nil)
+	require.NoError(t, err)
+
+	var got map[string]interface{}
+	require.NoError(t, json.Unmarshal(raw, &got))
+	assert.NotContains(t, got, "note")
+	assert.Equal(t, "KIND_MAIN", got["kind"])
+
+	raw, err = requestFromReflection(src, "billing.v1.RateSourceService", "CreateRateSource",
+		map[string]string{"note": "set", "kind": "KIND_SUB"}, nil)
+	require.NoError(t, err)
+	require.NoError(t, json.Unmarshal(raw, &got))
+	assert.Equal(t, "set", got["note"])
+	assert.Equal(t, "KIND_SUB", got["kind"])
+}
+
 func TestRequestFromReflectionErrors(t *testing.T) {
 	e := billingSource(t)
 	src, err := e.fileSource("")

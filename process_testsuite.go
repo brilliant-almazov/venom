@@ -206,7 +206,6 @@ func (v *Venom) runOneTestCase(ctx context.Context, ts *TestSuite, tc *TestCase)
 	if v.Artifacts != nil {
 		v.Artifacts.BeforeVerdict(ctx, ts, tc)
 	}
-	traceGate(tc)
 	hasFailure = tc.Status == StatusFail
 	v.writeProtocol(ctx, ts, tc)
 

@@ -139,6 +139,28 @@ testcases:
     - result.systemoutjson.foo ShouldEqual bar
 ```
 
+Optional field of a request built from reflection: with `request_from_reflection: true`, a `fill` path whose value is
+empty is skipped, so the field stays as built (an optional field is left out of the request). A user executor can
+expose an optional field as an input with an empty default and send it only when a step gives a value:
+
+```yaml
+executor: create_item
+input:
+  name: item
+  note: ""        # optional: sent only when the step sets it
+steps:
+- type: grpc
+  url: "{{.grpc_url}}"
+  service: items.v1.ItemService
+  method: CreateItem
+  request_from_reflection: true
+  fill:
+    name: "{{.input.name}}"
+    note: "{{.input.note}}"
+```
+
+The protocol of such a step lists the message the call sent under `- sent request:`, one field per line.
+
 ## Output
 
 ```yaml

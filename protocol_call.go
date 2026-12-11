@@ -72,28 +72,6 @@ func protocolTreeFile(tc *TestCase, id string) (string, []string) {
 	return "", tried
 }
 
-// traceGate fails a testcase whose call returned a trace id while no span tree of that id was saved: a protocol without
-// the trace is not accepted (owner 2026-11-15: protocols only with traces).
-func traceGate(tc *TestCase) {
-	if tc.Status == StatusSkip {
-		return
-	}
-	call, _ := protocolLastCall(tc, protocolPresenceRows(tc))
-	id := protocolTraceID(call)
-	if id == "" {
-		return
-	}
-	if f, tried := protocolTreeFile(tc, id); f == "" {
-		where := strings.Join(tried, ", ")
-		if where == "" {
-			where = "no step was given trace_dir or traces"
-		}
-		call.Errors = append(call.Errors, Failure{Value: fmt.Sprintf(traceGateFailure, id, where)})
-		call.Status = StatusFail
-		tc.Status = StatusFail
-	}
-}
-
 // protocolRequestBlock is what the call sent: method, full url, headers (Authorization masked) and the body verbatim,
 // JSON one key per line; a step that is not http shows its declared fields from the interpolated step, never a script.
 func protocolRequestBlock(r *TestStepResult) string {
@@ -131,6 +109,37 @@ func protocolRequestBlock(r *TestStepResult) string {
 			}
 		}
 		b.WriteString(protocolBodyBlock(k, text))
+	}
+	b.WriteString(protocolSentRequest(r, step))
+	return b.String()
+}
+
+// protocolSentRequest is the request message a grpc call sent (result.request.*), one field per line, for a step that
+// declares no body of its own: a user executor step, whose inputs reach the call inside it, or a request built from
+// reflection by fill. It shows the values the call was made with (issue #38).
+func protocolSentRequest(r *TestStepResult, step map[string]interface{}) string {
+	for _, k := range []string{"body", "data_json", "data"} {
+		if v, ok := step[k]; ok && fmt.Sprint(v) != "" {
+			return ""
+		}
+	}
+
+	const prefix = "result.request."
+	var keys []string
+	for k := range r.ComputedVars {
+		if strings.HasPrefix(k, prefix) {
+			keys = append(keys, k)
+		}
+	}
+	if len(keys) == 0 {
+		return ""
+	}
+
+	sort.Strings(keys)
+	var b strings.Builder
+	b.WriteString("- sent request:\n")
+	for _, k := range keys {
+		fmt.Fprintf(&b, "  - %s: %v\n", strings.TrimPrefix(k, prefix), r.ComputedVars[k])
 	}
 	return b.String()
 }

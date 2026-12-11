@@ -45,7 +45,7 @@ func TestProblemsOnlyRealDefects(t *testing.T) {
 		{testcase: "SB-03 interrupted", state: stateInterrupted, view: venom.ProtocolView{Mark: venom.MarkFailed}},
 		{testcase: "SB-04 not run", state: stateNotRun, view: venom.ProtocolView{Mark: venom.MarkNotRun}},
 		{testcase: "SB-05 pending", state: statePending, view: venom.ProtocolView{Mark: venom.MarkNotRun}},
-		{testcase: "SB-06 stand", state: stateDone, view: venom.ProtocolView{Mark: venom.MarkFailed, Stand: venom.StandNoTree}},
+		{testcase: "SB-06 stand", state: stateDone, view: venom.ProtocolView{Mark: venom.MarkFailed, Stand: venom.StandSetupCase}},
 	}
 
 	var names []string

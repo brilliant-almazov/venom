@@ -67,10 +67,14 @@ func requestFromReflection(src grpcurl.DescriptorSource, service, method string,
 // a oneof that is not proto3 optional, a value from fill when its path (dot separated) is given — converted to the field
 // type — else the first enum value that is not *_UNSPECIFIED, 1 for numbers, "qa" for strings, false for bools; a
 // message field is built the same way, a well-known type by its JSON form. Repeated, map, oneof and optional fields
-// are left out unless fill names them.
+// are left out unless fill names them. A fill path with an empty value is skipped: the field stays as built, so an
+// optional field is sent only when a value is given (a user executor input with an empty default).
 func BuildRequest(md *desc.MessageDescriptor, fill map[string]string) (map[string]interface{}, error) {
 	msg := build(md, 0)
 	for path, value := range fill {
+		if value == "" {
+			continue
+		}
 		if err := setPath(md, msg, strings.Split(path, "."), value); err != nil {
 			return nil, err
 		}
