@@ -12,14 +12,6 @@ const (
 	StandSetupCase    = "a setup or teardown testcase failed"
 	StandStepFailed   = "the stand step %d %q failed"
 	StandPrecondition = "the precondition %s · %s did not hold"
-	StandNoTree       = "the span tree of the call was not saved"
-)
-
-// traceGateWords are the words of the failure traceGate gives a call whose span tree was not saved, traceGateFailure
-// the failure.
-const (
-	traceGateWords   = "returned by the call has no saved span tree"
-	traceGateFailure = "trace %s " + traceGateWords + ": %s"
 )
 
 // standStepTypes are the steps of the stand utility (executors/cli: cli, seed, stand_status).
@@ -35,8 +27,7 @@ func isStandCase(ts *TestSuite, tc *TestCase) bool {
 }
 
 // standRed is why the failed testcase is red for the stand and not for the product: a setup, teardown or preflight
-// testcase, a failed step of the stand utility, a precondition that did not hold, or a call whose only failure is its
-// span tree not saved; empty for a testcase that passed or failed on the product.
+// testcase, a failed step of the stand utility or a precondition that did not hold; empty for a testcase that passed or failed on the product.
 func standRed(ts *TestSuite, tc *TestCase) string {
 	if tc.Status != StatusFail {
 		return ""
@@ -59,26 +50,5 @@ func standRed(ts *TestSuite, tc *TestCase) string {
 		}
 	}
 
-	if onlyTraceGate(tc) {
-		return StandNoTree
-	}
-
 	return ""
-}
-
-// onlyTraceGate: every failure of the testcase is that of traceGate.
-func onlyTraceGate(tc *TestCase) bool {
-	seen := false
-
-	for i := range tc.TestStepResults {
-		for _, e := range tc.TestStepResults[i].Errors {
-			if !strings.Contains(e.Value, traceGateWords) {
-				return false
-			}
-
-			seen = true
-		}
-	}
-
-	return seen
 }

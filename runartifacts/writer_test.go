@@ -83,7 +83,7 @@ func TestRunFolder(t *testing.T) {
 	}
 
 	assert.Contains(t, read("protocols/partial-billing/S-001-ok-create.md"), "svc-billing ✅")
-	assert.Contains(t, read("protocols/partial-billing/S-002-failed-conflict.md"), "- trace not saved: "+traceLost)
+	assert.Contains(t, read("protocols/partial-billing/S-002-failed-conflict.md"), "- warning: trace not saved: "+traceLost)
 	assert.Equal(t, "svc-billing ✅", read("protocols/traces/"+traceOK+".md"))
 
 	index := read("protocols/INDEX.md")

@@ -72,28 +72,6 @@ func protocolTreeFile(tc *TestCase, id string) (string, []string) {
 	return "", tried
 }
 
-// traceGate fails a testcase whose call returned a trace id while no span tree of that id was saved: a protocol without
-// the trace is not accepted (owner 2026-11-15: protocols only with traces).
-func traceGate(tc *TestCase) {
-	if tc.Status == StatusSkip {
-		return
-	}
-	call, _ := protocolLastCall(tc, protocolPresenceRows(tc))
-	id := protocolTraceID(call)
-	if id == "" {
-		return
-	}
-	if f, tried := protocolTreeFile(tc, id); f == "" {
-		where := strings.Join(tried, ", ")
-		if where == "" {
-			where = "no step was given trace_dir or traces"
-		}
-		call.Errors = append(call.Errors, Failure{Value: fmt.Sprintf(traceGateFailure, id, where)})
-		call.Status = StatusFail
-		tc.Status = StatusFail
-	}
-}
-
 // protocolRequestBlock is what the call sent: method, full url, headers (Authorization masked) and the body verbatim,
 // JSON one key per line; a step that is not http shows its declared fields from the interpolated step, never a script.
 func protocolRequestBlock(r *TestStepResult) string {

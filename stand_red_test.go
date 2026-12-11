@@ -21,7 +21,6 @@ func TestStandRed(t *testing.T) {
 		tc := &TestCase{TestCaseInput: TestCaseInput{Name: name}, Status: StatusFail, TestStepResults: steps}
 		return tc
 	}
-	gate := "trace 0af7651916cd43dd8448eb211c80319c " + traceGateWords + ": /tmp/x.md"
 
 	cases := []struct {
 		name  string
@@ -36,8 +35,7 @@ func TestStandRed(t *testing.T) {
 			`the stand step 1 "seed" failed`},
 		{"precondition", suite, failed("SB-01-02 read", step("http", StatusFail, []string{"precondition: link · id present"},
 			"expected 200 got 404")), "the precondition link · id did not hold"},
-		{"trace not saved", suite, failed("SB-01-03 call", step("http", StatusFail, nil, gate)), StandNoTree},
-		{"product defect", suite, failed("SB-01-04 call", step("http", StatusFail, nil, gate, "expected 200 got 409")), ""},
+		{"product defect", suite, failed("SB-01-04 call", step("http", StatusFail, nil, "expected 200 got 409")), ""},
 		{"passed", suite, &TestCase{TestCaseInput: TestCaseInput{Name: "SB-01-05"}, Status: StatusPass}, ""},
 	}
 

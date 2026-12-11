@@ -51,6 +51,22 @@ func TestSaveLateWhenNotIngested(t *testing.T) {
 	}
 }
 
+// A trace Tempo answers with batches but no span yet is not saved: no empty tree is written (issue #37).
+func TestSaveSkipsTraceWithoutSpans(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`{"batches":[{"scopeSpans":[]}]}`))
+	}))
+	defer srv.Close()
+	dir := t.TempDir()
+	saved, _, _ := Save(context.Background(), srv.URL, dir, "0123456789abcdef0123456789abcdef", 600*time.Millisecond)
+	if saved != "late" {
+		t.Fatalf("saved %s", saved)
+	}
+	if _, err := os.Stat(filepath.Join(dir, "0123456789abcdef0123456789abcdef.md")); !os.IsNotExist(err) {
+		t.Fatalf("tree written: %v", err)
+	}
+}
+
 func TestNewTraceID(t *testing.T) {
 	if got := NewTraceID("0123456789abcdef0123456789abcdef"); got != "0123456789abcdef0123456789abcdef" {
 		t.Fatalf("kept id %s", got)
