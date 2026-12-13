@@ -41,7 +41,7 @@ type protocolIOLine struct {
 }
 
 // writeProtocolIO appends <dir>/io.jsonl with one line per call of the testcase: a step with a code
-// (result.statuscode or result.code), whatever its outcome. Run 16-4 of cgw-qa-scenarios had no such log.
+// (result.statuscode or result.code), whatever its outcome. Run 16-4 of suites-repo had no such log.
 func (v *Venom) writeProtocolIO(ctx context.Context, ts *TestSuite, tc *TestCase, dir string) {
 	if dir == "" {
 		return

@@ -34,9 +34,9 @@ run folder carries: schemes/00-run.md, 01-system.md, 02-paths/<path>.md, 03-suit
 testcases and more split into 03-suites/<testsuite>/<NN>-<testcase>.md, and an INDEX.md on every level. Each step is
 drawn down to its executor, method and url, SQL text, queues and the steps of the user executors it calls. The bars and
 the history come from the runs of the set under --runs; a testcase no run has gets «no run».`,
-	Example: `  venom schemes scenarios/supabase --runs cases/supabase/runs --out cases/supabase/plan
-  venom schemes scenarios/billing --runs cases/billing/runs --out cases/billing/plan
-  venom schemes scenarios/crawler --runs cases/crawler/runs --out cases/crawler/plan`,
+	Example: `  venom schemes scenarios/alpha --runs cases/alpha/runs --out cases/alpha/plan
+  venom schemes scenarios/orders --runs cases/orders/runs --out cases/orders/plan
+  venom schemes scenarios/jobs --runs cases/jobs/runs --out cases/jobs/plan`,
 	Args: cobra.MinimumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		v := venom.New()

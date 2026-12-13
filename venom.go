@@ -216,7 +216,7 @@ type userExecutorFile struct {
 // getUserExecutorFilesPath lists the user executor files, by lib directory in this order: every --lib-dir, then for
 // each testsuite every "lib" directory from its own directory up to the repository root (a directory with .git) or the
 // working directory, nearest first, then "lib" of the working directory. Scenarios keep executors in scenarios/lib while
-// suites sit in scenarios/billing/…, so a suite finds them with no --lib-dir. A lib directory that is a symlink is
+// suites sit in scenarios/orders/…, so a suite finds them with no --lib-dir. A lib directory that is a symlink is
 // resolved: filepath.Walk does not descend a symlinked root.
 func (v *Venom) getUserExecutorFilesPath(ctx context.Context) []userExecutorFile {
 	var libpaths []string

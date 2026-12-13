@@ -32,12 +32,12 @@ func (f *fakeChannel) ExchangeDeclarePassive(name, kind string, durable, _, _, _
 }
 
 func TestDeclareExchangePassive(t *testing.T) {
-	ch := &fakeChannel{exists: map[string]bool{"crawler.tasks": true}}
+	ch := &fakeChannel{exists: map[string]bool{"jobs.tasks": true}}
 	var lines []string
 	for _, e := range []Executor{
-		{Exchange: "crawler.tasks", ExchangeType: "topic", Durable: true, ExchangePassive: true},
-		{Exchange: "crawler.missing", ExchangeType: "topic", Durable: true, ExchangePassive: true},
-		{Exchange: "crawler.own", ExchangeType: "fanout"},
+		{Exchange: "jobs.tasks", ExchangeType: "topic", Durable: true, ExchangePassive: true},
+		{Exchange: "jobs.missing", ExchangeType: "topic", Durable: true, ExchangePassive: true},
+		{Exchange: "jobs.own", ExchangeType: "fanout"},
 	} {
 		err := e.declareExchange(ch)
 		lines = append(lines, fmt.Sprintf("%s: %v", e.Exchange, err))

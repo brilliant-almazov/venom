@@ -46,10 +46,10 @@ func (dbExecutor) Run(context.Context, TestStep) (interface{}, error) {
 	return Result{Out: "7|active"}, nil
 }
 
-// monolithExecutor answers as a monolith call: a code and a body, no trace.
-type monolithExecutor struct{}
+// legacyExecutor answers as a legacy call: a code and a body, no trace.
+type legacyExecutor struct{}
 
-func (monolithExecutor) Run(context.Context, TestStep) (interface{}, error) {
+func (legacyExecutor) Run(context.Context, TestStep) (interface{}, error) {
 	type Result struct {
 		StatusCode int    `json:"statuscode"`
 		Body       string `json:"body"`
@@ -84,7 +84,7 @@ func runArtifactsSuite(t *testing.T, suite string) (*viewRecorder, string) {
 	v := newTestVenom(t)
 	v.RegisterExecutorBuiltin("gateway", gatewayExecutor{})
 	v.RegisterExecutorBuiltin("sql", dbExecutor{})
-	v.RegisterExecutorBuiltin("monolith", monolithExecutor{})
+	v.RegisterExecutorBuiltin("legacy", legacyExecutor{})
 	rec := &viewRecorder{views: map[string]ProtocolView{}}
 	v.Artifacts = rec
 	v.OutputDir = filepath.Join(root, "raw")
@@ -114,27 +114,27 @@ testcases:
 	assert.Empty(t, view.TraceFile)
 	assert.Equal(t, HopView{Mark: MarkFailed, Code: "409", TraceID: "0af7651916cd43dd8448eb211c80319c", Reason: view.Hops["gateway"].Reason}, view.Hops["gateway"])
 	assert.NotEmpty(t, view.Hops["gateway"].Reason)
-	for _, want := range []string{"- method: POST", "- url: http://nginx-gateway/v1/billing/accounts", `"tenant_id": "7"`, "- statuscode: 409",
+	for _, want := range []string{"- method: POST", "- url: http://nginx-gateway/api/orders/accounts", `"owner_id": "7"`, "- statuscode: 409",
 		protocolNoTree + " 0af7651916cd43dd8448eb211c80319c"} {
 		assert.Contains(t, view.Text, want)
 	}
 	assert.Contains(t, readProtocol(t, dir, "s-001-conflict"), "- statuscode: 409")
 }
 
-// A monolith call returns no trace: the database reads of the testcase stand in the place of the span tree.
+// A legacy call returns no trace: the database reads of the testcase stand in the place of the span tree.
 func TestProtocolDBReadsInPlaceOfTrace(t *testing.T) {
 	rec, _ := runArtifactsSuite(t, `name: suite
 testcases:
-- name: M-001 monolith
+- name: M-001 legacy
   steps:
-  - type: monolith
+  - type: legacy
     assertions:
     - result.statuscode ShouldEqual 200
   - type: sql
     commands:
     - "SELECT id, state FROM accounts WHERE id = 7"
 `)
-	view := rec.views["M-001 monolith"]
+	view := rec.views["M-001 legacy"]
 	assert.Equal(t, MarkPassed, view.Mark)
 	for _, want := range []string{"- db read: step 2", "  - query: `SELECT id, state FROM accounts WHERE id = 7`", "7|active"} {
 		assert.Contains(t, view.Text, want)
@@ -154,26 +154,26 @@ func TestProtocolOutcomeFile(t *testing.T) {
 	}
 	tc := func(status Status, steps ...TestStepResult) *TestCase {
 		c := &TestCase{TestCaseInput: TestCaseInput{Name: "sb-01-01-webhook"}, Status: status, TestStepResults: steps}
-		c.originalName = "SB-01-01 webhook"
+		c.originalName = "TC-01-01 webhook"
 		return c
 	}
 
-	assert.Equal(t, "SB-01-01-ok-webhook", ProtocolOutcomeFile(tc(StatusPass, applied(true))))
-	assert.Equal(t, "SB-01-01-partial-webhook", ProtocolOutcomeFile(tc(StatusFail, applied(true, false))))
-	assert.Equal(t, "SB-01-01-failed-webhook", ProtocolOutcomeFile(tc(StatusFail, applied(false))))
-	assert.Equal(t, "SB-01-01-not-run-webhook", ProtocolOutcomeFile(tc(StatusSkip)))
-	assert.Equal(t, "SB-01-01-not-run-webhook", ProtocolOutcomeFile(tc(StatusSkip, applied(true))))
-	assert.Equal(t, "SB-01-01-not-run-webhook", ProtocolOutcomeFile(tc(StatusRun, applied(true))))
-	assert.Equal(t, "SB-01-01-not-run-webhook", ProtocolOutcomeFile(tc("")))
-	assert.Equal(t, "SB-01-01-failed-webhook", ProtocolOutcomeName("SB-01-01 webhook", ProtocolOutcomeFailed))
-	assert.Equal(t, "SB-01-01-not-run-webhook", ProtocolOutcomeName("SB-01-01 webhook", ProtocolOutcomeNotRun))
+	assert.Equal(t, "TC-01-01-ok-webhook", ProtocolOutcomeFile(tc(StatusPass, applied(true))))
+	assert.Equal(t, "TC-01-01-partial-webhook", ProtocolOutcomeFile(tc(StatusFail, applied(true, false))))
+	assert.Equal(t, "TC-01-01-failed-webhook", ProtocolOutcomeFile(tc(StatusFail, applied(false))))
+	assert.Equal(t, "TC-01-01-not-run-webhook", ProtocolOutcomeFile(tc(StatusSkip)))
+	assert.Equal(t, "TC-01-01-not-run-webhook", ProtocolOutcomeFile(tc(StatusSkip, applied(true))))
+	assert.Equal(t, "TC-01-01-not-run-webhook", ProtocolOutcomeFile(tc(StatusRun, applied(true))))
+	assert.Equal(t, "TC-01-01-not-run-webhook", ProtocolOutcomeFile(tc("")))
+	assert.Equal(t, "TC-01-01-failed-webhook", ProtocolOutcomeName("TC-01-01 webhook", ProtocolOutcomeFailed))
+	assert.Equal(t, "TC-01-01-not-run-webhook", ProtocolOutcomeName("TC-01-01 webhook", ProtocolOutcomeNotRun))
 
 	noRowID := tc(StatusPass, applied(true))
 	noRowID.originalName = "webhook answers 200"
 	assert.Equal(t, "ok-webhook-answers-200", ProtocolOutcomeFile(noRowID))
 	long := tc(StatusFail, applied(false))
-	long.originalName = "SB-01-01 POST webhook of a known integration answers 200 and a string id"
-	assert.Equal(t, "SB-01-01-failed-POST-webhook-of-a-known-integration-answers-200-and-a-string-id", ProtocolOutcomeFile(long))
+	long.originalName = "TC-01-01 POST webhook of a known integration answers 200 and a string id"
+	assert.Equal(t, "TC-01-01-failed-POST-webhook-of-a-known-integration-answers-200-and-a-string-id", ProtocolOutcomeFile(long))
 }
 
 // The outcomes written in the protocol names come from the base configuration venomrc.base.yaml, all four; a .venomrc
@@ -183,8 +183,8 @@ func TestProtocolOutcomesFromConfig(t *testing.T) {
 	assert.Equal(t, map[string]bool{"ok": true, "partial": true, "failed": true, "not-run": true}, writtenOutcomes)
 
 	require.NoError(t, SetProtocolOutcomes([]string{"failed"}))
-	assert.Equal(t, "SB-01-01-webhook", ProtocolOutcomeName("SB-01-01 webhook", ProtocolOutcomeNotRun))
-	assert.Equal(t, "SB-01-01-failed-webhook", ProtocolOutcomeName("SB-01-01 webhook", ProtocolOutcomeFailed))
+	assert.Equal(t, "TC-01-01-webhook", ProtocolOutcomeName("TC-01-01 webhook", ProtocolOutcomeNotRun))
+	assert.Equal(t, "TC-01-01-failed-webhook", ProtocolOutcomeName("TC-01-01 webhook", ProtocolOutcomeFailed))
 	skipped := &TestCase{TestCaseInput: TestCaseInput{Name: "skipped"}, Status: StatusSkip}
 	assert.Equal(t, "skipped.md", protocolFile(skipped))
 

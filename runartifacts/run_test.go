@@ -39,9 +39,9 @@ func (codeExecutor) Run(_ context.Context, step venom.TestStep) (interface{}, er
 
 // suiteOfEveryOutcome is a testsuite with a passed testcase traced in Tempo, a failed Should, a failed Must that stops
 // before its later steps, a testcase skipped by its skip condition and a testcase with one assertion held of two.
-const suiteOfEveryOutcome = `name: SB-02-01 outcomes
+const suiteOfEveryOutcome = `name: TC-02-01 outcomes
 testcases:
-- name: SB-02-01-01 green
+- name: TC-02-01-01 green
   info:
   - "expect: the row is read"
   steps:
@@ -51,13 +51,13 @@ testcases:
     trace_dir: %s
     assertions:
     - result.statuscode ShouldEqual 200
-- name: SB-02-01-02 should
+- name: TC-02-01-02 should
   steps:
   - type: code
     code: 409
     assertions:
     - result.statuscode ShouldEqual 200
-- name: SB-02-01-03 must
+- name: TC-02-01-03 must
   steps:
   - type: code
     code: 500
@@ -65,13 +65,13 @@ testcases:
     - result.statuscode MustEqual 200
   - type: code
     code: 200
-- name: SB-02-01-04 skipped
+- name: TC-02-01-04 skipped
   skip:
   - 1 ShouldEqual 2
   steps:
   - type: code
     code: 200
-- name: SB-02-01-05 half
+- name: TC-02-01-05 half
   steps:
   - type: code
     code: 409
@@ -86,11 +86,11 @@ testcases:
 // run with links to the scenario; the report and the problems; every credential as <secret>, no empty folder.
 func TestRunOfEveryOutcome(t *testing.T) {
 	root := t.TempDir()
-	file := filepath.Join(root, "scenarios", "supabase", "rows", "SB-02-01-outcomes.yml")
+	file := filepath.Join(root, "scenarios", "alpha", "rows", "TC-02-01-outcomes.yml")
 	require.NoError(t, os.MkdirAll(filepath.Dir(file), 0o755))
 	saved := filepath.Join(root, "saved")
 	require.NoError(t, os.MkdirAll(saved, 0o755))
-	require.NoError(t, os.WriteFile(filepath.Join(saved, traceOK+".md"), []byte("svc-billing ✅ "+apiKey), 0o644))
+	require.NoError(t, os.WriteFile(filepath.Join(saved, traceOK+".md"), []byte("svc-orders ✅ "+apiKey), 0o644))
 	require.NoError(t, os.WriteFile(file, []byte(fmt.Sprintf(suiteOfEveryOutcome, saved)), 0o644))
 
 	run := filepath.Join(root, "run")
@@ -108,19 +108,19 @@ func TestRunOfEveryOutcome(t *testing.T) {
 	require.NoError(t, v.OutputResult())
 	require.NoError(t, w.Finish(ctx, &v.Tests))
 
-	dir := filepath.Join(run, ProtocolsDir, "SB-02-01-partial-outcomes")
+	dir := filepath.Join(run, ProtocolsDir, "TC-02-01-partial-outcomes")
 
 	for name, want := range map[string]string{
-		"SB-02-01-01-ok-green":       "✅ passed",
-		"SB-02-01-02-failed-should":  "❌ failed",
-		"SB-02-01-03-failed-must":    "❌ failed",
-		"SB-02-01-04-not-run-skipped": "⏭ skipped",
-		"SB-02-01-05-partial-half":   "❌ failed",
+		"TC-02-01-01-ok-green":       "✅ passed",
+		"TC-02-01-02-failed-should":  "❌ failed",
+		"TC-02-01-03-failed-must":    "❌ failed",
+		"TC-02-01-04-not-run-skipped": "⏭ skipped",
+		"TC-02-01-05-partial-half":   "❌ failed",
 	} {
 		body, err := os.ReadFile(filepath.Join(dir, name+".md"))
 		require.NoError(t, err, name)
 		assert.Contains(t, string(body), want, name)
-		assert.Contains(t, string(body), "SB-02-01-outcomes.yml:", name)
+		assert.Contains(t, string(body), "TC-02-01-outcomes.yml:", name)
 		assert.Contains(t, string(body), "../../schemes/rows/", name)
 		assert.NotContains(t, string(body), apiKey, name)
 	}
@@ -131,53 +131,53 @@ func TestRunOfEveryOutcome(t *testing.T) {
 	require.Len(t, protocols, 5)
 
 	for _, p := range protocols {
-		assert.Regexp(t, `^SB-02-01-0[1-5]-(ok|partial|failed|not-run)-[a-z]+\.md$`, p.Name())
+		assert.Regexp(t, `^TC-02-01-0[1-5]-(ok|partial|failed|not-run)-[a-z]+\.md$`, p.Name())
 	}
 
-	green := readRun(t, run, "protocols/SB-02-01-partial-outcomes/SB-02-01-01-ok-green.md")
+	green := readRun(t, run, "protocols/TC-02-01-partial-outcomes/TC-02-01-01-ok-green.md")
 	assert.Contains(t, green, "- trace id: `"+traceOK+"` [span tree](../traces/"+traceOK+".md)")
-	assert.Contains(t, green, "svc-billing ✅")
+	assert.Contains(t, green, "svc-orders ✅")
 	tree := readRun(t, run, "protocols/traces/"+traceOK+".md")
-	assert.Contains(t, tree, "svc-billing ✅ <secret>")
+	assert.Contains(t, tree, "svc-orders ✅ <secret>")
 	assert.Contains(t, readRun(t, run, "protocols/INDEX.md"), "(traces/"+traceOK+".md)")
 
-	must := readRun(t, run, "schemes/rows/SB-02-01-03-must.md")
+	must := readRun(t, run, "schemes/rows/TC-02-01-03-must.md")
 	assert.Contains(t, must, "2 · code ─► ⏸")
 	assert.Contains(t, must, "#L21)")
 
-	assert.Contains(t, readRun(t, run, "schemes/rows/SB-02-01-01-green.md"), "- expected: expect: the row is read")
+	assert.Contains(t, readRun(t, run, "schemes/rows/TC-02-01-01-green.md"), "- expected: expect: the row is read")
 	problems := readRun(t, run, ProblemsFile)
 
-	for _, name := range []string{"SB-02-01-02 should", "SB-02-01-03 must", "SB-02-01-05 half"} {
+	for _, name := range []string{"TC-02-01-02 should", "TC-02-01-03 must", "TC-02-01-05 half"} {
 		assert.Contains(t, problems, "| "+name+" |")
 	}
 
 	// a skipped testcase is no defect of the product
-	assert.NotContains(t, problems, "SB-02-01-04 skipped")
+	assert.NotContains(t, problems, "TC-02-01-04 skipped")
 
 	// the protocols folder of the testsuite carries its outcome: one ok, one partial, two failed, one not-run is partial
-	assert.NoDirExists(t, filepath.Join(run, ProtocolsDir, "SB-02-01-failed-outcomes"))
-	assert.NoDirExists(t, filepath.Join(run, ProtocolsDir, "SB-02-01-ok-outcomes"))
+	assert.NoDirExists(t, filepath.Join(run, ProtocolsDir, "TC-02-01-failed-outcomes"))
+	assert.NoDirExists(t, filepath.Join(run, ProtocolsDir, "TC-02-01-ok-outcomes"))
 
 	// the shares of the outcomes in %: by the run, the testsuite and the path, next to the count of testcases
 	const share = "5 testcases · ✅ 1 · ❌ 3 · ⏸ 1 · ok 20% · partial 20% · failed 40% · not-run 20%"
 	report := readRun(t, run, ReportFile)
 	assert.Contains(t, report, "- verdict: ❌ 1/5")
 	assert.Contains(t, report, "- testcases: "+share+"\n")
-	assert.Contains(t, report, "| SB-02-01 outcomes | [SB-02-01-partial-outcomes/](protocols/SB-02-01-partial-outcomes) | "+share+" | ❌ 1/5 |")
+	assert.Contains(t, report, "| TC-02-01 outcomes | [TC-02-01-partial-outcomes/](protocols/TC-02-01-partial-outcomes) | "+share+" | ❌ 1/5 |")
 	assert.Contains(t, report, "| rows | `"+filepath.ToSlash(filepath.Dir(file))+"` | "+share+" |")
 
 	// every slice of the scheme — system, path, case — with its verdict and share, linked from REPORT.md, INDEX.md and
 	// each protocol
 	assert.Contains(t, report, "| system | [SYSTEM.md](schemes/SYSTEM.md) | ❌ 1/5 | ok 20% · partial 20% · failed 40% · not-run 20% |")
 	assert.Contains(t, report, "| path | [rows](schemes/rows/PATH.md) | ❌ 1/5 | ok 20% · partial 20% · failed 40% · not-run 20% |")
-	assert.Contains(t, report, "| case | [SB-02-01-05 half](schemes/rows/SB-02-01-05-half.md) | ❌ 409 | ✅ 0% · ❌ 100% · ⏸ 0% |")
-	assert.Contains(t, report, "| case | [SB-02-01-03 must](schemes/rows/SB-02-01-03-must.md) | ❌ 500 | ✅ 0% · ❌ 50% · ⏸ 50% |")
+	assert.Contains(t, report, "| case | [TC-02-01-05 half](schemes/rows/TC-02-01-05-half.md) | ❌ 409 | ✅ 0% · ❌ 100% · ⏸ 0% |")
+	assert.Contains(t, report, "| case | [TC-02-01-03 must](schemes/rows/TC-02-01-03-must.md) | ❌ 500 | ✅ 0% · ❌ 50% · ⏸ 50% |")
 
 	index := readRun(t, run, "protocols/INDEX.md")
 	assert.Contains(t, index, "- path [rows](../schemes/rows/PATH.md) · ❌ 1/5 · ok 20% · partial 20% · failed 40% · not-run 20%")
 	assert.Contains(t, index, "- system [SYSTEM.md](../schemes/SYSTEM.md) · ❌ 1/5 · ok 20% · partial 20% · failed 40% · not-run 20%")
-	assert.Contains(t, index, "[scheme](../schemes/rows/SB-02-01-05-half.md) | [rows](../schemes/rows/PATH.md) |")
+	assert.Contains(t, index, "[scheme](../schemes/rows/TC-02-01-05-half.md) | [rows](../schemes/rows/PATH.md) |")
 
 	system := readRun(t, run, "schemes/SYSTEM.md")
 	assert.Contains(t, system, "system · ❌ 1/5 · ok 20% · partial 20% · failed 40% · not-run 20%")
@@ -186,12 +186,12 @@ func TestRunOfEveryOutcome(t *testing.T) {
 	path := readRun(t, run, "schemes/rows/PATH.md")
 	assert.Contains(t, path, "rows · ❌ 1/5 · ok 20% · partial 20% · failed 40% · not-run 20%")
 	assert.Contains(t, path, "- testcases: "+share)
-	assert.Contains(t, path, "[protocol](../../protocols/SB-02-01-partial-outcomes/SB-02-01-05-partial-half.md)")
-	half := readRun(t, run, "schemes/rows/SB-02-01-05-half.md")
+	assert.Contains(t, path, "[protocol](../../protocols/TC-02-01-partial-outcomes/TC-02-01-05-partial-half.md)")
+	half := readRun(t, run, "schemes/rows/TC-02-01-05-half.md")
 	assert.Contains(t, half, "- outcome: partial\n- transitions share: ✅ 0% · ❌ 100% · ⏸ 0%")
-	assert.Contains(t, half, "[protocol](../../protocols/SB-02-01-partial-outcomes/SB-02-01-05-partial-half.md)")
+	assert.Contains(t, half, "[protocol](../../protocols/TC-02-01-partial-outcomes/TC-02-01-05-partial-half.md)")
 
-	for _, want := range []string{"- scheme of the case: [SB-02-01-01 green](../../schemes/rows/SB-02-01-01-green.md)",
+	for _, want := range []string{"- scheme of the case: [TC-02-01-01 green](../../schemes/rows/TC-02-01-01-green.md)",
 		"- scheme of the path: [rows](../../schemes/rows/PATH.md)", "- scheme of the system: [SYSTEM.md](../../schemes/SYSTEM.md)"} {
 		assert.Contains(t, green, want)
 	}

@@ -190,11 +190,11 @@ A subscriber step decodes protobuf message bodies to JSON when it names the desc
   qName: qa-capture
   queue_passive: true          # read a queue the stand declared and bound; nothing is declared or bound
   messageLimit: 50             # an empty queue ends the read early when bodies are decoded
-  proto_files: [cgw/crawler/v1/bus.proto]
+  proto_files: [example/jobs/v1/bus.proto]
   import_paths: [/proto]
   message_types:               # routing key → message type; message_type is the type of any other key
-    order.outcome: cgw.crawler.v1.CrawlerOrderOutcome
-  message_type: cgw.crawler.v1.FactEnvelope
+    order.outcome: example.jobs.v1.OrderOutcome
+  message_type: example.jobs.v1.FactEnvelope
   assertions:
     - result.count ShouldBeGreaterThan 0
     - result.routing_keys ShouldContain order.outcome
@@ -211,7 +211,7 @@ the action with `queue_delete: true` (the queue is deleted after the read):
 - type: rabbitmq
   clientType: subscriber
   qName: qa-B8-93-1201
-  exchange: cgw-crawler.facts
+  exchange: jobs.facts
   exchangeType: fanout
   messageLimit: -1
 # … the action …

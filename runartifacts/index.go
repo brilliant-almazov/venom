@@ -76,7 +76,7 @@ func verdict(mark, code string) string {
 }
 
 // traceCell is the link to the span tree of the call, «trace not saved <trace_id>» when Tempo has none, «—» for
-// a call with no trace id (the monolith).
+// a call with no trace id (the legacy).
 func traceCell(from string, r row) string {
 	switch {
 	case r.trace != "":

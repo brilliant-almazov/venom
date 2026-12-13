@@ -1,5 +1,5 @@
 {
-  "query": "end=1700003600\u0026limit=20\u0026start=1700000000\u0026tags=service.name%3Dsvc-crawler+scenario_id%3Ds1",
+  "query": "end=1700003600\u0026limit=20\u0026start=1700000000\u0026tags=service.name%3Dsvc-jobs+scenario_id%3Ds1",
   "result": {
     "trace_id": "0123456789abcdef0123456789abcdee",
     "trace_saved": "yes",

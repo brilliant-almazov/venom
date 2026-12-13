@@ -12,7 +12,7 @@ import (
 func TestWritePutsTheTextUnderTheOutputDir(t *testing.T) {
 	dir := t.TempDir()
 	ctx := context.WithValue(context.Background(), venom.ContextKey("var.venom.outputdir"), dir)
-	file, err := Write(ctx, "evidence/B9-10.txt", "request_log.request_log_xmlriver|t\n")
+	file, err := Write(ctx, "evidence/B9-10.txt", "request_log.request_log_a|t\n")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -20,7 +20,7 @@ func TestWritePutsTheTextUnderTheOutputDir(t *testing.T) {
 		t.Errorf("file %s", file)
 	}
 	b, err := os.ReadFile(file)
-	if err != nil || string(b) != "request_log.request_log_xmlriver|t\n" {
+	if err != nil || string(b) != "request_log.request_log_a|t\n" {
 		t.Errorf("content %q %v", b, err)
 	}
 	if f, err := Write(ctx, "", "x"); f != "" || err != nil {

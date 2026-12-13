@@ -34,7 +34,7 @@ type testRequest struct {
 }
 
 // gatewayExecutor answers as a gateway call over the http executor without trace: the trace id only in the X-Trace-Id
-// header and in meta.trace_id of the body, as the billing gateway suites of run 15-5 got it.
+// header and in meta.trace_id of the body, as the orders gateway suites of run 15-5 got it.
 type gatewayExecutor struct{}
 
 func (gatewayExecutor) Run(_ context.Context, step TestStep) (interface{}, error) {
@@ -43,9 +43,9 @@ func (gatewayExecutor) Run(_ context.Context, step TestStep) (interface{}, error
 		StatusCode: code,
 		Body:       `{"errors":[{"code":"role_required"}],"meta":{"trace_id":"0af7651916cd43dd8448eb211c80319c"}}`,
 		Headers:    map[string]string{"X-Trace-Id": "0af7651916cd43dd8448eb211c80319c", "X-Request-Id": "r-1", "X-Build": "dev-1", "Server": "nginx"},
-		Request: &testRequest{Method: "POST", URL: "http://nginx-gateway/v1/billing/accounts",
+		Request: &testRequest{Method: "POST", URL: "http://nginx-gateway/api/orders/accounts",
 			Header: map[string][]string{"Authorization": {"Bearer secret-token"}, "X-Idempotency-Key": {"NloBboqV"}},
-			Body:   `{"tenant_id":"7"}`},
+			Body:   `{"owner_id":"7"}`},
 	}, nil
 }
 
@@ -107,7 +107,7 @@ const testcaseInfo = `  info:
   - "expect: the account is read"
   - "right: statuscode 200"
   - "wrong: any other statuscode"
-  - "norm: cgw-billing: docs/api.md:12"
+  - "norm: svc-orders: docs/api.md:12"
 `
 
 func TestProtocolGreen(t *testing.T) {
@@ -118,16 +118,16 @@ testcases:
   - type: caller
     code: 200
     method: GET
-    url: /v1/billing/accounts/1
+    url: /api/orders/accounts/1
     trace_dir: %s
     info:
-    - "call: GET /v1/billing/accounts/1"
+    - "call: GET /api/orders/accounts/1"
     assertions:
     - result.statuscode ShouldEqual 200
 `, false)
 	p := readProtocol(t, dir, "green")
-	for _, want := range []string{protocolHeadRight, "- expect: the account is read", "- right: statuscode 200", "- norm: cgw-billing: docs/api.md:12",
-		protocolHeadWrong, "- wrong: any other statuscode", protocolHeadRequest, protocolHeadAnswer, protocolHeadAfter, "- call: `caller GET /v1/billing/accounts/1`", "- statuscode: 200",
+	for _, want := range []string{protocolHeadRight, "- expect: the account is read", "- right: statuscode 200", "- norm: svc-orders: docs/api.md:12",
+		protocolHeadWrong, "- wrong: any other statuscode", protocolHeadRequest, protocolHeadAnswer, protocolHeadAfter, "- call: `caller GET /api/orders/accounts/1`", "- statuscode: 200",
 		protocolHeadTrace, "svc-a ✅ Get", protocolHeadVerdict, protocolPassed} {
 		assert.Contains(t, p, want)
 	}
@@ -231,17 +231,17 @@ testcases:
   - type: caller
     code: 200
     method: GET
-    url: /v1/billing/accounts/7
+    url: /api/orders/accounts/7
     trace_dir: %[1]s
     info:
-    - "call: GET /v1/billing/accounts/7"
+    - "call: GET /api/orders/accounts/7"
     - "precondition: account · id=7 ` + protocolWordPresent + `"
     - "expect: ` + protocolDataPresent + `: account · id=7, the account is read"
     assertions:
     - result.statuscode MustEqual 200
   - type: caller
     code: 200
-    url: /v1/billing/accounts/7/entries
+    url: /api/orders/accounts/7/entries
     info:
     - "expect: ` + protocolDataPresent + `: account · id=7, the entries are read"
 - name: absent
@@ -249,15 +249,15 @@ testcases:
   - type: caller
     code: 404
     method: GET
-    url: /v1/billing/accounts/9223372036854775807
+    url: /api/orders/accounts/9223372036854775807
     info:
-    - "call: GET /v1/billing/accounts/9223372036854775807"
+    - "call: GET /api/orders/accounts/9223372036854775807"
     - "precondition: account · id=9223372036854775807 ` + protocolWordAbsent + `"
     assertions:
     - result.statuscode MustEqual 404
   - type: caller
     code: 404
-    url: /v1/billing/accounts/42
+    url: /api/orders/accounts/42
 - name: failed
   steps:
   - type: caller
@@ -268,7 +268,7 @@ testcases:
     - result.statuscode MustEqual 200
   - type: caller
     code: 200
-    url: /v1/billing/accounts/7
+    url: /api/orders/accounts/7
 - name: none
   steps:
   - type: caller
@@ -280,7 +280,7 @@ func TestProtocolPresence(t *testing.T) {
 
 	p := readProtocol(t, dir, "present")
 	assert.Contains(t, p, protocolHeadPresence+"\n\n"+protocolPresenceHeader)
-	assert.Contains(t, p, "| account | `id=7` | `caller GET /v1/billing/accounts/7` | "+protocolDataPresent+" ✅ | `0af7651916cd43dd8448eb211c80319c` | `7` "+protocolKeySent)
+	assert.Contains(t, p, "| account | `id=7` | `caller GET /api/orders/accounts/7` | "+protocolDataPresent+" ✅ | `0af7651916cd43dd8448eb211c80319c` | `7` "+protocolKeySent)
 	assert.Less(t, strings.Index(p, protocolHeadPresence), strings.Index(p, protocolHeadRequest), "the table goes before the main call")
 	before := p[strings.Index(p, protocolHeadBefore):strings.Index(p, protocolHeadPresence)]
 	assert.Contains(t, before, fmt.Sprintf(protocolAfterStep, 1, "caller", ""), "the precondition read with its request and answer")
@@ -288,7 +288,7 @@ func TestProtocolPresence(t *testing.T) {
 	assert.Equal(t, 1, strings.Count(p, "| account |"), "the expect line naming present data makes no row")
 
 	a := readProtocol(t, dir, "absent")
-	assert.Contains(t, a, "| account | `id=9223372036854775807` | `caller GET /v1/billing/accounts/9223372036854775807` | "+protocolDataAbsent+" ✅ |")
+	assert.Contains(t, a, "| account | `id=9223372036854775807` | `caller GET /api/orders/accounts/9223372036854775807` | "+protocolDataAbsent+" ✅ |")
 	assert.Contains(t, a, "`9223372036854775807` "+protocolKeyNotSent, "the tested call looked for another id")
 
 	f := readProtocol(t, dir, "failed")
@@ -303,7 +303,7 @@ func TestProtocolPresence(t *testing.T) {
 }
 
 func TestProtocolFileNameKeepsRowID(t *testing.T) {
-	assert.Equal(t, "GW-B0005-DELETE-v1-billing-accounts-{account_id}-without-key", protocolFileName("GW-B0005 DELETE /v1/billing/accounts/{account_id} without key"))
+	assert.Equal(t, "GW-B0005-DELETE-api-orders-accounts-{account_id}-without-key", protocolFileName("GW-B0005 DELETE /api/orders/accounts/{account_id} without key"))
 	assert.Equal(t, "S-001-CreateAccount", protocolFileName("S-001: CreateAccount"))
 	assert.Equal(t, "testcase", protocolFileName(" / "))
 }
@@ -324,7 +324,7 @@ testcases:
     - systemout ShouldNotEqual 0
   - type: caller
     code: 200
-    url: /v1/billing/accounts/7
+    url: /api/orders/accounts/7
 - name: broken
   steps:
   - type: caller
@@ -337,7 +337,7 @@ testcases:
     - systemout ShouldNotEqual 0
   - type: caller
     code: 200
-    url: /v1/billing/accounts/7
+    url: /api/orders/accounts/7
 `, false)
 	h := readProtocol(t, dir, "held")
 	assert.Contains(t, h, "| account | `id=7` | `caller` | "+protocolDataPresent+" ✅ |")
@@ -354,7 +354,7 @@ testcases:
   - type: gateway
     code: 403
     info:
-    - "call: POST /v1/billing/accounts"
+    - "call: POST /api/orders/accounts"
   - type: checker
     out: "403"
     traces: %s
@@ -362,8 +362,8 @@ testcases:
     - systemout ShouldEqual 403
 `, false)
 	p := readProtocol(t, dir, "gateway")
-	for _, want := range []string{protocolHeadRequest, protocolMethodLine + "POST", "- url: http://nginx-gateway/v1/billing/accounts",
-		"  - Authorization: Bearer " + SecretMark, "  - X-Idempotency-Key: NloBboqV", "\"tenant_id\": \"7\"",
+	for _, want := range []string{protocolHeadRequest, protocolMethodLine + "POST", "- url: http://nginx-gateway/api/orders/accounts",
+		"  - Authorization: Bearer " + SecretMark, "  - X-Idempotency-Key: NloBboqV", "\"owner_id\": \"7\"",
 		protocolHeadAnswer, "- statuscode: 403", "- trace_id: 0af7651916cd43dd8448eb211c80319c", "  - X-Build: dev-1",
 		"  - X-Request-Id: r-1", "  - X-Trace-Id: 0af7651916cd43dd8448eb211c80319c", "\"code\": \"role_required\"",
 		protocolHeadTrace, "svc-a ✅ Get", protocolPassed} {
@@ -399,10 +399,10 @@ testcases:
     code: 200
     trace_dir: %s
     info:
-    - "call: POST /v1/billing/accounts"
+    - "call: POST /api/orders/accounts"
   - type: caller
     code: 201
-    url: /v1/billing/accounts/7
+    url: /api/orders/accounts/7
 `, false)
 	p := readProtocol(t, dir, "write")
 	after := p[strings.Index(p, protocolHeadAfter):]
@@ -419,23 +419,23 @@ testcases:
     code: 200
     trace_dir: %[1]s
     info:
-    - "call: curl -s http://nginx-gateway/v1/billing/accounts"
+    - "call: curl -s http://nginx-gateway/api/orders/accounts"
 - name: stand
 `+testcaseInfo+`  steps:
   - type: caller
     code: 200
     action: service on
-    args: [svc-billing-server, --apply]
+    args: [svc-orders-server, --apply]
     env: stand-1
     info:
-    - "call: bin/cli service on svc-billing-server --apply --env stand-1 | grep ok"
+    - "call: bin/cli service on svc-orders-server --apply --env stand-1 | grep ok"
 `, false)
 	p := readProtocol(t, dir, "shell")
 	assert.NotContains(t, p, "curl", "the call line is rendered from the step, not from the declared text")
 	assert.Contains(t, p, "- call: `caller`")
 	s := readProtocol(t, dir, "stand")
-	assert.Contains(t, s, "- call: `caller action=service on args=svc-billing-server --apply env=stand-1`")
-	assert.Contains(t, s, "- action: service on\n- args: svc-billing-server --apply\n- env: stand-1\n")
+	assert.Contains(t, s, "- call: `caller action=service on args=svc-orders-server --apply env=stand-1`")
+	assert.Contains(t, s, "- action: service on\n- args: svc-orders-server --apply\n- env: stand-1\n")
 	assert.NotContains(t, s, "grep")
 }
 
@@ -474,21 +474,21 @@ testcases:
   - "happens: the account is read by id"
   - "right: statuscode 200"
   - "wrong: any other statuscode"
-  - "norm: cgw-billing: docs/api.md:12"
+  - "norm: svc-orders: docs/api.md:12"
   steps:
   - type: caller
     code: 200
     method: GET
-    url: /v1/billing/accounts/1
+    url: /api/orders/accounts/1
     trace_dir: %s
     info:
-    - "call: curl -s http://nginx-gateway/v1/billing/accounts/1"
+    - "call: curl -s http://nginx-gateway/api/orders/accounts/1"
     - "expect: the account is read"
 `, false)
 	p := readProtocol(t, dir, "declared")
 	right := p[strings.Index(p, protocolHeadRight):strings.Index(p, protocolHeadWrong)]
 	assert.Equal(t, protocolHeadRight+"\n\n- happens: the account is read by id\n- expect: the account is read\n- right: statuscode 200\n"+
-		"- norm: cgw-billing: docs/api.md:12\n\n", right)
+		"- norm: svc-orders: docs/api.md:12\n\n", right)
 	assert.NotContains(t, p, "curl", "the call: text is printed nowhere")
 }
 

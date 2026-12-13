@@ -1,7 +1,7 @@
 // Package s3 is a read-only S3 executor: head, get and list of objects and the lifecycle configuration of a bucket.
 //
 // The endpoint may name a compose service without a dot (http://s3:9000); host_suffix turns it into a host the machine
-// reaches (s3.cgw-crawler-chain.orb.local). Credentials come from access_key/secret_key or, when empty, from
+// reaches (s3.stack.orb.local). Credentials come from access_key/secret_key or, when empty, from
 // AWS_ACCESS_KEY_ID/AWS_SECRET_ACCESS_KEY of the venom process; they are never put into the result.
 package s3
 

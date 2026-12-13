@@ -15,12 +15,12 @@ func TestProblemsByPriority(t *testing.T) {
 		return row{testcase: name, state: stateDone, view: venom.ProtocolView{Mark: venom.MarkFailed, Kind: kind, Criticality: criticality}}
 	}
 	rows := []row{
-		failed("SB-01 qa", "qa", "critical"),
-		failed("SB-02 none", "", ""),
-		{testcase: "SB-03 green", state: stateDone, view: venom.ProtocolView{Mark: venom.MarkPassed, Kind: "business"}},
-		failed("SB-04 business tolerable", "business", "tolerable"),
-		failed("SB-05 technical", "technical", "important"),
-		failed("SB-06 business critical", "business", "critical"),
+		failed("TC-01 qa", "qa", "critical"),
+		failed("TC-02 none", "", ""),
+		{testcase: "TC-03 green", state: stateDone, view: venom.ProtocolView{Mark: venom.MarkPassed, Kind: "business"}},
+		failed("TC-04 business tolerable", "business", "tolerable"),
+		failed("TC-05 technical", "technical", "important"),
+		failed("TC-06 business critical", "business", "critical"),
 	}
 
 	var names []string
@@ -28,10 +28,10 @@ func TestProblemsByPriority(t *testing.T) {
 		names = append(names, r.testcase)
 	}
 
-	assert.Equal(t, []string{"SB-06 business critical", "SB-04 business tolerable", "SB-05 technical", "SB-01 qa", "SB-02 none"}, names)
-	assert.Equal(t, "P-SB-02-none", problemID(rows[1]))
-	assert.Equal(t, "problem: P-SB-02-none · kind: not set · criticality: not set", problemLine(rows[1]))
-	assert.Equal(t, "problem: P-SB-06-business-critical · kind: business (a business scenario, in priority) · criticality: critical (blocks the product, fixed at once)",
+	assert.Equal(t, []string{"TC-06 business critical", "TC-04 business tolerable", "TC-05 technical", "TC-01 qa", "TC-02 none"}, names)
+	assert.Equal(t, "P-TC-02-none", problemID(rows[1]))
+	assert.Equal(t, "problem: P-TC-02-none · kind: not set · criticality: not set", problemLine(rows[1]))
+	assert.Equal(t, "problem: P-TC-06-business-critical · kind: business (a business scenario, in priority) · criticality: critical (blocks the product, fixed at once)",
 		problemLine(rows[5]))
 }
 
@@ -40,12 +40,12 @@ func TestProblemsByPriority(t *testing.T) {
 // стенд, это не фейлит»).
 func TestProblemsOnlyRealDefects(t *testing.T) {
 	rows := []row{
-		{testcase: "SB-01 defect", state: stateDone, view: venom.ProtocolView{Mark: venom.MarkFailed}},
-		{testcase: "SB-02 skipped", state: stateDone, view: venom.ProtocolView{Mark: venom.MarkNotRun}},
-		{testcase: "SB-03 interrupted", state: stateInterrupted, view: venom.ProtocolView{Mark: venom.MarkFailed}},
-		{testcase: "SB-04 not run", state: stateNotRun, view: venom.ProtocolView{Mark: venom.MarkNotRun}},
-		{testcase: "SB-05 pending", state: statePending, view: venom.ProtocolView{Mark: venom.MarkNotRun}},
-		{testcase: "SB-06 stand", state: stateDone, view: venom.ProtocolView{Mark: venom.MarkFailed, Stand: venom.StandSetupCase}},
+		{testcase: "TC-01 defect", state: stateDone, view: venom.ProtocolView{Mark: venom.MarkFailed}},
+		{testcase: "TC-02 skipped", state: stateDone, view: venom.ProtocolView{Mark: venom.MarkNotRun}},
+		{testcase: "TC-03 interrupted", state: stateInterrupted, view: venom.ProtocolView{Mark: venom.MarkFailed}},
+		{testcase: "TC-04 not run", state: stateNotRun, view: venom.ProtocolView{Mark: venom.MarkNotRun}},
+		{testcase: "TC-05 pending", state: statePending, view: venom.ProtocolView{Mark: venom.MarkNotRun}},
+		{testcase: "TC-06 stand", state: stateDone, view: venom.ProtocolView{Mark: venom.MarkFailed, Stand: venom.StandSetupCase}},
 	}
 
 	var names []string
@@ -53,7 +53,7 @@ func TestProblemsOnlyRealDefects(t *testing.T) {
 		names = append(names, r.testcase)
 	}
 
-	assert.Equal(t, []string{"SB-01 defect"}, names)
+	assert.Equal(t, []string{"TC-01 defect"}, names)
 }
 
 // The culprits of the traces of a testcase in two services make the zone of fix «both».

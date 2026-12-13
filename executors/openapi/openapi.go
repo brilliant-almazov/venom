@@ -3,7 +3,7 @@
 // The step GETs the document at `url` (headers as given, a W3C traceparent when `trace` is set) and looks up
 // paths[<path>][<method>] by the path template exactly as the document writes it. The result carries only what a
 // scenario needs from that operation, never the document itself (a 5.7 MB spec kept as a var went into the computed
-// vars of every later step, cgw-qa run 15-4):
+// vars of every later step, qa-repo run 15-4):
 //
 //   - required_role and auth_roles: the x-required-role and x-auth-roles extensions of the operation;
 //   - responses: the declared response codes, sorted, comma separated;

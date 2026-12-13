@@ -44,8 +44,8 @@ const (
 )
 
 // fetchWait is how long a span tree missing from the trace folders is waited for in Tempo before the verdict: as long
-// as the late fetch of the tempo executor, so a trace Tempo ingests late is in the protocol (run 17-12, SB-05-01: the
-// tree of the monolith webhook call came after 10 s, the protocol said «trace not saved»).
+// as the late fetch of the tempo executor, so a trace Tempo ingests late is in the protocol (run 17-12, TC-05-01: the
+// tree of the legacy webhook call came after 10 s, the protocol said «trace not saved»).
 var fetchWait = tempo.LateWait
 
 // Writer is the run artifacts writer of one run folder.

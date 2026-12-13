@@ -10,7 +10,7 @@ import (
 )
 
 // layout is the run folder as one render draws it: the testcases in testsuite file order and the paths they lie on, a
-// path being the folder of a testsuite file (scenarios/supabase/<path>/SB-NN-NN-*.yml).
+// path being the folder of a testsuite file (scenarios/alpha/<path>/TC-NN-NN-*.yml).
 type layout struct {
 	dir   string
 	rows  []row
