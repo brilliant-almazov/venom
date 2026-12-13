@@ -233,18 +233,42 @@ func protocolSentKey(key string, call, precondition *TestStepResult) string {
 	if call == nil || call == precondition {
 		return "no tested call"
 	}
-	value := key
-	if i := strings.Index(key, "="); i >= 0 {
-		value = key[i+1:]
-	}
+	value := protocolKeyValue(key)
 	req := protocolStep(call)
 	delete(req, "info")
 	delete(req, "assertions")
 	delete(req, "vars")
-	if value != "" && strings.Contains(fmt.Sprint(req), value) {
-		return fmt.Sprintf("`%s` "+protocolKeySent+": %s", value, protocolRequest(call))
+	sent := fmt.Sprint(req)
+	word := protocolKeySent
+	if strings.TrimSpace(value) == "" {
+		word = protocolKeyNotSent
 	}
-	return fmt.Sprintf("`%s` "+protocolKeyNotSent+": %s", value, protocolRequest(call))
+	for _, v := range strings.Fields(value) {
+		if !strings.Contains(sent, v) {
+			word = protocolKeyNotSent
+
+			break
+		}
+	}
+	return fmt.Sprintf("`%s` "+word+": %s", value, protocolRequest(call))
+}
+
+// protocolKeyValue is what the tested call has to carry for the key: the value after "=" of a key `name=value`; for a
+// label key such as "first entity of task 42" its words holding a digit, the ids the label names; else the whole key.
+func protocolKeyValue(key string) string {
+	if i := strings.Index(key, "="); i >= 0 {
+		return key[i+1:]
+	}
+	var ids []string
+	for _, w := range strings.Fields(key) {
+		if strings.ContainsAny(w, "0123456789") {
+			ids = append(ids, w)
+		}
+	}
+	if len(ids) == 0 {
+		return key
+	}
+	return strings.Join(ids, " ")
 }
 
 // protocolStep is the step after interpolation; Interpolated holds it as YAML bytes (process_testcase.go).
