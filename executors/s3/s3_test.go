@@ -18,7 +18,7 @@ func TestWithHostSuffix(t *testing.T) {
 	defer func() { hostsuffix.Lookup = old }()
 	hostsuffix.Lookup = func(string) bool { return true }
 	cases := map[[2]string]string{
-		{"http://s3:9000", "cgw-crawler-chain.orb.local"}: "http://s3.cgw-crawler-chain.orb.local:9000",
+		{"http://s3:9000", "stack.orb.local"}: "http://s3.stack.orb.local:9000",
 		{"http://s3:9000", ""}:                            "http://s3:9000",
 		{"http://a.b:9000", "x.local"}:                    "http://a.b:9000",
 	}

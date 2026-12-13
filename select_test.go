@@ -42,7 +42,7 @@ func selectFixture() []TestSuite {
 			selectCase("C3 other"),
 			selectCase("teardown stand"),
 		}},
-		{Filepath: "b.yml", TestCases: []TestCase{selectCase("C4 billing")}},
+		{Filepath: "b.yml", TestCases: []TestCase{selectCase("C4 orders")}},
 	}
 }
 
@@ -51,7 +51,7 @@ func TestSelectNoNameKeepsEverything(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, map[string][]string{
 		"a.yml": {"setup stand", "C1 login", "C2 profile", "C3 other", "teardown stand"},
-		"b.yml": {"C4 billing"},
+		"b.yml": {"C4 orders"},
 	}, keptNames(v))
 }
 
@@ -64,11 +64,11 @@ func TestSelectKeepsNamedSetupTeardownAndDependencies(t *testing.T) {
 }
 
 func TestSelectBySlugAcrossSuites(t *testing.T) {
-	v, err := selectRun([]string{"c3-other", "C4 billing"}, selectFixture()...)
+	v, err := selectRun([]string{"c3-other", "C4 orders"}, selectFixture()...)
 	require.NoError(t, err)
 	require.Equal(t, map[string][]string{
 		"a.yml": {"setup stand", "C3 other", "teardown stand"},
-		"b.yml": {"C4 billing"},
+		"b.yml": {"C4 orders"},
 	}, keptNames(v))
 }
 

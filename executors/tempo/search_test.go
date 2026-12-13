@@ -11,7 +11,7 @@ import (
 	"github.com/ovh/venom/internal/golden"
 )
 
-const scopeTrace = `{"batches":[{"resource":{"attributes":[{"key":"service.name","value":{"stringValue":"svc-crawler"}}]},
+const scopeTrace = `{"batches":[{"resource":{"attributes":[{"key":"service.name","value":{"stringValue":"svc-jobs"}}]},
  "scopeSpans":[
   {"scope":{"name":"internal/order/manager"},"spans":[
    {"spanId":"a","name":"OrderManager.Create","startTimeUnixNano":"1","endTimeUnixNano":"5"},
@@ -68,7 +68,7 @@ func tempoServer(t *testing.T, search string, traces map[string]string, query *s
 }
 
 func TestSearch(t *testing.T) {
-	other := `{"batches":[{"resource":{"attributes":[{"key":"service.name","value":{"stringValue":"svc-crawler"}}]},
+	other := `{"batches":[{"resource":{"attributes":[{"key":"service.name","value":{"stringValue":"svc-jobs"}}]},
  "scopeSpans":[{"spans":[{"spanId":"x","name":"Other","startTimeUnixNano":"1","endTimeUnixNano":"2"}]}]}]}`
 	var query string
 	srv := tempoServer(t, `{"traces":[{"traceID":"23456789abcdef0123456789abcdef"},{"traceID":"0123456789abcdef0123456789abcdee"},{"traceID":"ffffffffffffffffffffffffffffffff"}]}`,
@@ -76,7 +76,7 @@ func TestSearch(t *testing.T) {
 	defer srv.Close()
 	dir := t.TempDir()
 	out, err := Executor{}.Run(context.Background(), map[string]interface{}{"tempo_url": srv.URL, "trace_dir": dir,
-		"search":       map[string]interface{}{"tags": "service.name=svc-crawler scenario_id=s1", "start": "1700000000", "end": 1700003600, "limit": 20},
+		"search":       map[string]interface{}{"tags": "service.name=svc-jobs scenario_id=s1", "start": "1700000000", "end": 1700003600, "limit": 20},
 		"contains_any": []string{"ct0", "ct9"}, "contains": []string{"OrderManager.Create"},
 		"values_of": map[string]interface{}{"span": "outbox_slice", "attr": `arg\.4$`}})
 	if err != nil {
@@ -96,7 +96,7 @@ func TestSearchNoMatch(t *testing.T) {
 		map[string]string{"0123456789abcdef0123456789abcdee": scopeTrace}, &query)
 	defer srv.Close()
 	out, err := Executor{}.Run(context.Background(), map[string]interface{}{"tempo_url": srv.URL,
-		"search": map[string]interface{}{"query": `{resource.service.name="svc-crawler"}`}, "contains": []string{"Missing"}})
+		"search": map[string]interface{}{"query": `{resource.service.name="svc-jobs"}`}, "contains": []string{"Missing"}})
 	if err != nil {
 		t.Fatal(err)
 	}

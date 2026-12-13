@@ -61,8 +61,8 @@ type Executor struct {
 	TempoURL  string `json:"tempo_url" yaml:"tempo_url" mapstructure:"tempo_url"`
 	TraceDir  string `json:"trace_dir" yaml:"trace_dir" mapstructure:"trace_dir"`
 	TraceWait int    `json:"trace_wait" yaml:"trace_wait" mapstructure:"trace_wait"`
-	// HostSuffix is appended to a URL host without a dot: svc-tool-server:50051 + cgw-crawler-chain.orb.local gives
-	// svc-tool-server.cgw-crawler-chain.orb.local:50051 (OrbStack routes the host to compose services by that name).
+	// HostSuffix is appended to a URL host without a dot: svc-tool-server:50051 + stack.orb.local gives
+	// svc-tool-server.stack.orb.local:50051 (OrbStack routes the host to compose services by that name).
 	HostSuffix string `json:"host_suffix" yaml:"host_suffix" mapstructure:"host_suffix"`
 	// ProtocolFile gets one JSON line per call: ts, case, trace_id, trace_file, trace_saved, call{method, addr, request,
 	// code, message, response}.

@@ -17,11 +17,11 @@ import (
 // live scheme; REPORT.md and INDEX.md carry the counts of every outcome against the previous run.
 func TestDynamicsAgainstThePreviousRun(t *testing.T) {
 	root := t.TempDir()
-	runs := filepath.Join(root, "cases", "supabase", "runs", "2026-11")
+	runs := filepath.Join(root, "cases", "alpha", "runs", "2026-11")
 	past := "# Run report\n\n- verdict: ❌ 0/2\n" +
 		"- testcases: 2 testcases · ✅ 0 · ❌ 2 · ⏸ 0 · ok 0% · partial 0% · failed 100% · not-run 0%\n" +
 		"\n" + headDynamics + "\n\n| testcase | previous run | previous | current | dynamics |\n| -- | -- | -- | -- | -- |\n" +
-		"| SB-03-01-01 create | — | — | failed | new |\n"
+		"| TC-03-01-01 create | — | — | failed | new |\n"
 	require.NoError(t, os.MkdirAll(filepath.Join(runs, "17-9"), 0o755))
 	require.NoError(t, os.WriteFile(filepath.Join(runs, "17-9", ReportFile), []byte(past), 0o644))
 
@@ -42,25 +42,25 @@ func TestDynamicsAgainstThePreviousRun(t *testing.T) {
 
 	report := readRun(t, run, ReportFile)
 	assert.Contains(t, report, total)
-	assert.Contains(t, report, "| SB-03-01-01 create | 2026-11/17-9 | failed | ok | improved |\n")
-	assert.Contains(t, report, "| SB-03-01-02 row | — | — | failed | new |\n")
+	assert.Contains(t, report, "| TC-03-01-01 create | 2026-11/17-9 | failed | ok | improved |\n")
+	assert.Contains(t, report, "| TC-03-01-02 row | — | — | failed | new |\n")
 
 	index := readRun(t, run, "protocols/INDEX.md")
 	assert.Contains(t, index, total)
 	assert.Contains(t, index, " | "+improved+" | — (nothing to fix: the testcase passed) |\n")
 	assert.Contains(t, index, " | new | [not established (the call returned no trace id)](")
 
-	assert.Contains(t, readRun(t, run, "protocols/SB-03-01-partial-accounts/SB-03-01-01-ok-create.md"), "- previous: "+improved+"\n")
-	assert.Contains(t, readRun(t, run, "schemes/03-suites/SB-03-01-accounts.md"), "- previous: "+improved+"\n")
+	assert.Contains(t, readRun(t, run, "protocols/TC-03-01-partial-accounts/TC-03-01-01-ok-create.md"), "- previous: "+improved+"\n")
+	assert.Contains(t, readRun(t, run, "schemes/03-suites/TC-03-01-accounts.md"), "- previous: "+improved+"\n")
 
 	l := w.layout()
-	assert.Equal(t, improved+" · new · —", fill{rows: l.rows, past: l.past}.text("⟦SB-03-01-01:previous⟧ · ⟦SB-03-01-02:previous⟧ · ⟦SB-09:previous⟧"))
+	assert.Equal(t, improved+" · new · —", fill{rows: l.rows, past: l.past}.text("⟦TC-03-01-01:previous⟧ · ⟦TC-03-01-02:previous⟧ · ⟦TC-09:previous⟧"))
 
 	body, err := os.ReadFile(filepath.Join(run, ReportFile))
 	require.NoError(t, err)
 	again := readReport("2026-11/17-13", string(body))
-	assert.Equal(t, venom.ProtocolOutcomeOK, pastOutcome(again.cases["SB-03-01-01 create"]))
-	assert.Equal(t, venom.ProtocolOutcomeFailed, pastOutcome(again.cases["SB-03-01-02 row"]))
+	assert.Equal(t, venom.ProtocolOutcomeOK, pastOutcome(again.cases["TC-03-01-01 create"]))
+	assert.Equal(t, venom.ProtocolOutcomeFailed, pastOutcome(again.cases["TC-03-01-02 row"]))
 }
 
 // improved, worse or same go by the rank of the outcomes: ok, partial, failed, not-run.
@@ -91,15 +91,15 @@ func TestFixInEveryFile(t *testing.T) {
 
 	report := readRun(t, run, ReportFile)
 	assert.Contains(t, report, "## "+headFix+"\n\n| testcase | verdict | fix in |\n")
-	assert.Contains(t, report, "| SB-03-01-01 create | ✅ 201 | "+passedFix+" |\n")
-	assert.Contains(t, report, "| SB-03-01-02 row | ❌ | "+rowFix)
+	assert.Contains(t, report, "| TC-03-01-01 create | ✅ 201 | "+passedFix+" |\n")
+	assert.Contains(t, report, "| TC-03-01-02 row | ❌ | "+rowFix)
 	assert.Contains(t, readRun(t, run, "protocols/INDEX.md"), " | "+passedFix+" |\n")
-	assert.Contains(t, readRun(t, run, ProblemsFile), "| SB-03-01-02 row |")
-	assert.Contains(t, readRun(t, run, "protocols/SB-03-01-partial-accounts/SB-03-01-01-ok-create.md"), "fix in: "+passedFix+"\n\n## Links")
-	assert.Contains(t, readRun(t, run, "protocols/SB-03-01-partial-accounts/SB-03-01-02-failed-row.md"), "fix in: "+rowFix)
-	assert.Contains(t, readRun(t, run, "schemes/03-suites/SB-03-01-accounts.md"), "- fix in: "+passedFix+"\n")
+	assert.Contains(t, readRun(t, run, ProblemsFile), "| TC-03-01-02 row |")
+	assert.Contains(t, readRun(t, run, "protocols/TC-03-01-partial-accounts/TC-03-01-01-ok-create.md"), "fix in: "+passedFix+"\n\n## Links")
+	assert.Contains(t, readRun(t, run, "protocols/TC-03-01-partial-accounts/TC-03-01-02-failed-row.md"), "fix in: "+rowFix)
+	assert.Contains(t, readRun(t, run, "schemes/03-suites/TC-03-01-accounts.md"), "- fix in: "+passedFix+"\n")
 
 	l := w.layout()
 	assert.Equal(t, passedFix+" · not established (the call returned no trace id) · —",
-		fill{rows: l.rows}.text("⟦SB-03-01-01:fix⟧ · ⟦SB-03-01-02:fix⟧ · ⟦SB-09:fix⟧"))
+		fill{rows: l.rows}.text("⟦TC-03-01-01:fix⟧ · ⟦TC-03-01-02:fix⟧ · ⟦TC-09:fix⟧"))
 }

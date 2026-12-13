@@ -68,7 +68,7 @@ func TestLogFunctionsPreserveNonStringFormatting(t *testing.T) {
 }
 
 // Every credential is replaced by <secret> in the protocols and in raw, declared secret or not: the Supabase Apikey of
-// run 17-5 (protocols/SB-06-01-…/setup.md:32 and raw/io.jsonl), an Authorization Bearer, a password, a token. The
+// run 17-5 (protocols/TC-06-01-…/setup.md:32 and raw/io.jsonl), an Authorization Bearer, a password, a token. The
 // idempotency key is no credential; a text hidden twice stays the same.
 func TestCredentialsBecomeSecretMark(t *testing.T) {
 	key := "sb_publishable_" + strings.Repeat("a", 31)

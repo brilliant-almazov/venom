@@ -348,8 +348,8 @@ two items fails the step. Point test: `executors/check/check_test.go`, golden fi
 
 ```yaml
 - type: check
-  value: '{{.xmlriver_describe}}'
-  equal_json: '{{.dataforseo_describe}}'
+  value: '{{.provider_a_describe}}'
+  equal_json: '{{.provider_b_describe}}'
   sort_lists: true
   assertions:
   - result.json_equal ShouldBeTrue
@@ -447,7 +447,7 @@ of the request. Point test: `executors/grpc/data_repeat_test.go`.
 ```yaml
 - type: rabbitmq
   addrs: '{{.amqp_url}}'
-  exchange: crawler.tasks
+  exchange: jobs.tasks
   exchange_type: topic
   exchange_passive: true
 ```
@@ -504,7 +504,7 @@ set that starts first. A scope is in order when the latest `before` time is at o
   tempo_url: '{{.tempo_url}}'
   trace_dir: '{{.trace_dir}}'
   order:
-    scope: ' · consumer/crawl · '
+    scope: ' · consumer/work · '
     before: {match: ' · publish', parent: 'ReserveManager.CreateBySent', grandparent: ' · handle · ', at: end}
     after:  {match: ' · DialProvider.Dial · ', at: start, first: true}
 ```
@@ -521,7 +521,7 @@ when a scope with no span of an end is a failure. Point test: `executors/tempo/o
 The user executor files are read from these `lib` directories, in this order: every `--lib-dir` entry, then for each
 testsuite every `lib` directory from its own directory up to the repository root (a directory holding `.git`) or the
 working directory, whichever comes first, nearest first, then `lib` of the working directory. A suite in
-`scenarios/billing/account/` finds the executors of `scenarios/lib/` (run 16-4: «user executor "trace_save" not found -
+`scenarios/orders/account/` finds the executors of `scenarios/lib/` (run 16-4: «user executor "trace_save" not found -
 loaded executors are: []»). A testsuite under neither the repository root nor the working directory gets only its own
 `lib`. A `lib` that is a symlink is resolved first, as `filepath.Walk` does not descend a symlinked root. Two executors of
 one name in two lib directories: the earlier one in this order wins (the nearer lib, or `--lib-dir`); two of one name in
@@ -535,7 +535,7 @@ Every secret becomes `<secret>` with no `secrets:` declared (`log.go`, `SecretMa
 | What | Example | Written |
 | -- | -- | -- |
 | a declared secret | `secrets: [token]` | `<secret>` |
-| the password of a URL with userinfo | `postgresql://postgres:s3cr3t@pg-billing…` | `postgresql://postgres:<secret>@pg-billing…` |
+| the password of a URL with userinfo | `postgresql://postgres:s3cr3t@pg-orders…` | `postgresql://postgres:<secret>@pg-orders…` |
 | a JWT | `eyJ….….…` | `<secret>` |
 | a Supabase API key | `sb_publishable_…`, `sb_secret_…` | `<secret>` |
 | the value of a header, field or var named Apikey, X-Api-Key, Api-Key, Cookie, Set-Cookie or holding token, secret, password, passwd | `Apikey: sb_…`, `"access_token":"…"`, `password=…` | `Apikey: <secret>`, `"access_token":"<secret>"` |
@@ -547,7 +547,7 @@ and is shown. A text hidden twice stays the same. It is applied to the vars of t
 the steps (`inputVars`, `computedVars`), the raw and interpolated steps, systemout, systemerr, info lines and failures,
 `test_results_*.{json,xml,yml,tap}` and the html report, the protocols, the span trees, `io.jsonl`, `venom.log` and
 every file of `--run-dir`. Run 16-4 carried the database DSN and the gateway tokens 52 times in one result file; run 17-5
-carried the Supabase Apikey in `protocols/SB-06-01-…/setup.md:32` and `raw/io.jsonl`. Point tests: `TestMaskCredentials`,
+carried the Supabase Apikey in `protocols/TC-06-01-…/setup.md:32` and `raw/io.jsonl`. Point tests: `TestMaskCredentials`,
 `TestOutputMasksCredentialsWithNoSecret`, `TestCredentialsBecomeSecretMark`, `TestCredentialInAGoMapOfLists`,
 `runartifacts.TestRunOfEveryOutcome` (no key in any file of the run folder).
 
@@ -608,7 +608,7 @@ or drawing by hand (package `runartifacts`):
 
 | Path | What |
 | -- | -- |
-| `<run>/protocols/<row id>-<outcome>-<testsuite>/<row id>-<outcome>-<rest>.md` | the protocol of section 10 for every testcase, whatever its outcome, named by the testcase name as written with its outcome `ok`, `partial`, `failed` or `not-run` of section 10 between the row id and the rest of the name (`SB-01-01-ok-POST-webhook-….md`; first, `ok-<name>.md`, for a name with no row id; `ProtocolOutcomeFile`), with a `## Links` section after its file line; every protocol carries one of the four: a testcase skipped, interrupted, not run or pending is `not-run`, never `failed` (`ProtocolOutcomeName` with `ProtocolOutcomeNotRun`); the protocol written as the testcase began is renamed when it ends, one file per testcase, and INDEX.md, the schemes, REPORT.md and PROBLEMS.md link the new name; the folder of the testsuite is named by the testsuite short name with its outcome the same way (`SB-01-01-ok-receive-webhook-ok/`; `ok-<name>/` with no row id): `ok` when every testcase of it ended `ok`, `partial` when one is `ok` or `partial`, `failed` when one failed, `not-run` otherwise; it moves as testcases end and the whole run folder is redrawn with the new links |
+| `<run>/protocols/<row id>-<outcome>-<testsuite>/<row id>-<outcome>-<rest>.md` | the protocol of section 10 for every testcase, whatever its outcome, named by the testcase name as written with its outcome `ok`, `partial`, `failed` or `not-run` of section 10 between the row id and the rest of the name (`TC-01-01-ok-POST-webhook-….md`; first, `ok-<name>.md`, for a name with no row id; `ProtocolOutcomeFile`), with a `## Links` section after its file line; every protocol carries one of the four: a testcase skipped, interrupted, not run or pending is `not-run`, never `failed` (`ProtocolOutcomeName` with `ProtocolOutcomeNotRun`); the protocol written as the testcase began is renamed when it ends, one file per testcase, and INDEX.md, the schemes, REPORT.md and PROBLEMS.md link the new name; the folder of the testsuite is named by the testsuite short name with its outcome the same way (`TC-01-01-ok-receive-webhook-ok/`; `ok-<name>/` with no row id): `ok` when every testcase of it ended `ok`, `partial` when one is `ok` or `partial`, `failed` when one failed, `not-run` otherwise; it moves as testcases end and the whole run folder is redrawn with the new links |
 | `<run>/protocols/traces/<trace_id>.md` | the span tree of every traced call of the run (section 13), secrets hidden |
 | `<run>/protocols/INDEX.md` | one row per testcase in testsuite file order: `suite`, `testcase`, `verdict` (✅/❌/⏸ and the answer code, or `⏸ interrupted`, `⏸ not run`, `⏸ pending`), `trace` (a link to the tree, `trace not saved <trace_id>`, or `—` for a call with no trace), `link` to the protocol, `scenario` (`<file>:<line>`), `scheme` of the case, `path` scheme, `previous` (the testcase against the previous run, below); above the table every path and the system with a link to its scheme, its verdict and the share of the outcomes, then `- previous run:` with the counts of every outcome against the previous run |
 | `<run>/schemes/SYSTEM.md` | the scheme of the system: every path, every case of it and every transition of the case, drawn from the run; the paths; the checked cases; the system and each path carry the share of the outcomes |
@@ -624,14 +624,14 @@ or drawing by hand (package `runartifacts`):
 | `<run>/fixes/INDEX.md`, `<run>/fixes/<service>/INDEX.md`, `<run>/fixes/<service>/<NN>-<testcase>.md` | the fixes of the run, one folder per service to fix (`fix in`, named by its `service.name` as a slug) and one file per fix: a fix is one red testcase, or one cause shared by several — the same service and span to fix and the same reason of the first failed step — with the list of its testcases; the file says where (the service, the span of the failure, every trace id with a link to its span tree), what to do (per testcase: the failed step with its scenario line, the call, `expected` from the info lines happens / expect / right, `got` — the mark, the answer code and the reason — and the body the step answered, secrets hidden), why (the `norm` lines of each testcase with the scenario line of the testcase, `the scenario names no norm` without one) and the links to the protocols, the schemes, REPORT.md, PROBLEMS.md and the indexes; a testcase whose service is not established lies in `fixes/not-established/` with the reason; `fixes/INDEX.md` is every service with its count of fixes and testcases, `fixes/<service>/INDEX.md` every fix with its testcases, step and reason; the `fix in` cell of every red testcase of PROBLEMS.md and REPORT.md links its fix file, and a red testcase with no fix file refuses the write of both (`testcase <name> did not pass and has no fix file`) |
 | `<run>/raw/` | every other output of Venom: the reports, `venom.log`, dumps, `io.jsonl` (section 28), the traces fetched from Tempo; `--run-dir` replaces `--output-dir` |
 
-A path is the folder of a testsuite file (`scenarios/supabase/<path>/SB-NN-NN-*.yml`), named by its last element; two
+A path is the folder of a testsuite file (`scenarios/alpha/<path>/TC-NN-NN-*.yml`), named by its last element; two
 paths of one last element are named by their whole folder as a slug. A transition is a step of the testcase: its
 number, name and request, then ok ✅ / not-ok ❌ / not run ⏸ with the answer code and the first 8 characters of the trace
 id, and the reason on the next line when it is not ok. A step after a failed `Must…` is drawn as
 `⏸ not run: the testcase stopped before this step`; a testcase skipped by its `skip:` draws each step as skipped.
 
 ```text
-SB-01-01-02 read link · ❌ 409 `4bf92f35`
+TC-01-01-02 read link · ❌ 409 `4bf92f35`
 ├─ 1 call · http POST https://… ─► ❌ 409 `4bf92f35`
 │     reason: expected 200 got 409
 └─ 2 check · check ─► ⏸
@@ -657,14 +657,14 @@ point carries the testcases that cover it, their bar, the failed spans on it and
 zoom file of every earlier run that has it, with Δ p.p. against the run before.
 
 ```text
-cgw-billing-server  [████████████████████] 100 %  ✅ 1/1
-├─ in  grpc billing.v1.Accounts/Create  [████████████████████] 100 %  ✅ 1/1  ◄ red  · SB-03-01-01
-├─ out table account written  [████████████████████] 100 %  ✅ 1/1  · SB-03-01-01
-└─ out queue billing.account.created  [████████████████████] 100 %  ✅ 1/1  · SB-03-01-01
+svc-orders-server  [████████████████████] 100 %  ✅ 1/1
+├─ in  grpc orders.v1.Accounts/Create  [████████████████████] 100 %  ✅ 1/1  ◄ red  · TC-03-01-01
+├─ out table account written  [████████████████████] 100 %  ✅ 1/1  · TC-03-01-01
+└─ out queue orders.account.created  [████████████████████] 100 %  ✅ 1/1  · TC-03-01-01
 ```
 
 The zoom set is written again after every finished testcase and when the run ends, the same for every set the run is
-given (supabase, billing, crawler): it reads only the run folder and the REPORT.md and zoom files of the earlier runs.
+given (alpha, orders, jobs): it reads only the run folder and the REPORT.md and zoom files of the earlier runs.
 Point tests: `TestProgress`, `TestReadReport`, `TestZoomSet`, `TestPointHistory`, `TestRunBefore`.
 
 **Links both ways.** system → path → case → protocol and back: SYSTEM.md links each path scheme and each case scheme;
@@ -696,9 +696,9 @@ the run removes every empty folder left under `<run>`.
   step of the testcase — `tempo_url` of a native executor or `tempo` of a user executor (`http_call`, `trace_save`) — or
   its var `tempo_url` or `tempo`, up to the late wait of the `tempo` executor, 90 s (run 17-7: every step of the case
   said `tempo`, the tree was never fetched, `TestTraceFetchedByTempoOfUserExecutor`; run 17-12: the tree of the
-  monolith webhook call came after 10 s, `TestEveryStepTraceInProtocol`); with no Tempo address `venom.log` says so; a trace Tempo does not have makes the line
+  legacy webhook call came after 10 s, `TestEveryStepTraceInProtocol`); with no Tempo address `venom.log` says so; a trace Tempo does not have makes the line
   `- trace not saved: <trace_id>: <folders tried>` under Trace and fails the testcase (section 10, `traceGate`).
-- A call that returns no trace id (the monolith) needs no trace: its Trace section lists every `sql` step of the
+- A call that returns no trace id (the legacy) needs no trace: its Trace section lists every `sql` step of the
   testcase in its place, `- db read: step N "<name>" <status>`, each query and the rows read.
 - A user executor that checks the answer inside itself and fails (an answer that is not 200) still gives its step the
   result of its inner call — `result.request.*`, `result.statuscode`, `result.body`, `result.headers.*`,
@@ -706,24 +706,24 @@ the run removes every empty folder left under `<run>`.
   sent, the answer and the trace (runs 17-1…17-3 lost them, `keepUserExecutorCall`). The output of an executor that
   passed is laid over it, its keys win.
 
-The scheme of a suite is drawn by hand at intake in QA: `<qa>/schemes/<suite>/` (cgw-qa `schemes/supabase/`,
-`schemes/billing/`, `schemes/crawler/`). For a run folder `<qa>/cases/<suite>/runs/<YYYY-MM>/<DD-n>`, venom takes it
+The scheme of a suite is drawn by hand at intake in QA: `<qa>/schemes/<suite>/` (qa-repo `schemes/alpha/`,
+`schemes/orders/`, `schemes/jobs/`). For a run folder `<qa>/cases/<suite>/runs/<YYYY-MM>/<DD-n>`, venom takes it
 as the only scheme folder and writes two copies: once per run, the scheme as drawn, byte for byte, into
 `<qa>/cases/<suite>/schemes/` next to the runs; after every testcase and at the end, the scheme with every anchor and
-progress bar filled into `<run>/schemes/` (`schemes/supabase/1-system.md` → `cases/supabase/schemes/1-system.md`
+progress bar filled into `<run>/schemes/` (`schemes/alpha/1-system.md` → `cases/alpha/schemes/1-system.md`
 and `<run>/schemes/1-system.md`). Without a QA scheme, `<set>/schemes/` next to the runs is taken, else the first
 `schemes/` folder met going up from a testsuite file.
 
 The scheme next to the runs, `<set>/schemes/` for a run folder `<set>/runs/<YYYY-MM>/<DD-n>`
-(`cases/supabase/schemes/`), is the live one: after every testcase of the running run and at the end, venom writes the
-value of each anchor right after it, `⟦<anchor>⟧⟪<value>⟫` (`gateway ⟦SB-01 SB-02:bar⟧⟪[██████████░░░░░░░░░░] 50 %  ❌
+(`cases/alpha/schemes/`), is the live one: after every testcase of the running run and at the end, venom writes the
+value of each anchor right after it, `⟦<anchor>⟧⟪<value>⟫` (`gateway ⟦TC-01 TC-02:bar⟧⟪[██████████░░░░░░░░░░] 50 %  ❌
 1/2⟫`), so every node and case shows its ok / not ok as the run goes. The anchors stay in the file: the next run
 replaces each `⟪…⟫` with its own value. The run folder keeps the final copy in `<run>/schemes/` with the values alone.
 A scheme found up from the testsuite files is not written. Point test: `TestLiveSchemeNextToRuns` in
 `runartifacts/writer_test.go`.
 
 `<case>` is a testcase name, or the row id its name or the
-name of its testsuite starts with, followed by a space, `-`, `_`, `:`, `·` or `.` (`SB-01-02`); of several testcases of
+name of its testsuite starts with, followed by a space, `-`, `_`, `:`, `·` or `.` (`TC-01-02`); of several testcases of
 one case the first failed one counts. `<hop>` is the key of a step info line `hop: <key>` (`hop: seed-<key>` for a seed
 step).
 
@@ -754,10 +754,10 @@ of pass, Should, Must and skip), `TestUserExecutorCallKeptOnFailure`, `TestProto
 A run names only what it runs: a testsuite, several testsuites, or testcases.
 
 ```bash
-venom run cases/billing/plans.yml                                   # one testsuite
-venom run cases/billing/plans.yml cases/billing/invoices.yml        # several
-venom run cases/billing/ --testcase "BIL-12 plan upgrade"           # one testcase
-venom run cases/billing/ --testcase BIL-12-plan-upgrade --testcase "BIL-14 refund"
+venom run cases/orders/plans.yml                                   # one testsuite
+venom run cases/orders/plans.yml cases/orders/invoices.yml        # several
+venom run cases/orders/ --testcase "TC-12 plan upgrade"           # one testcase
+venom run cases/orders/ --testcase TC-12-plan-upgrade --testcase "TC-14 refund"
 ```
 
 | rule | |
@@ -772,12 +772,12 @@ Point tests: `select_test.go`.
 ## 33. A testcase that changes the ENV of a service: `type: env_set`, reset whatever the outcome
 
 ```yaml
-- name: BIL-21 crawler batch of five
+- name: TC-21 jobs batch of five
   steps:
   - type: env_set
-    service: svc-crawler
+    service: svc-jobs
     values:
-      CRAWLER_BATCH: "5"
+      WORKER_BATCH: "5"
   - type: grpc
     ...
 ```
@@ -812,14 +812,14 @@ A testsuite holding an `env_set` step runs its testcases in order (`--parallel` 
 
 ```bash
 docker build -f docker/Dockerfile.cgw-qa --target test .                    # package tests
-docker build -f docker/Dockerfile.cgw-qa -t cgw-qa-venom:v1.3.0-local .     # image
-docker run --rm cgw-qa-venom:v1.3.0-local version
+docker build -f docker/Dockerfile.cgw-qa -t venom-fork:v1.3.0-local .       # image
+docker run --rm venom-fork:v1.3.0-local version
 ```
 
 Pinned by commit, without a checkout:
 
 ```bash
-docker build -f docker/Dockerfile.cgw-qa -t cgw-qa-venom:<sha> \
+docker build -f docker/Dockerfile.cgw-qa -t venom-fork:<sha> \
   https://github.com/brilliant-almazov/venom.git#<full sha>
 ```
 
@@ -885,7 +885,7 @@ that holds:
 INDEX.md, REPORT.md, the protocols and the schemes still carry every testcase with its verdict.
 
 Each problem has an index the same in every run, `P-<testcase name as a file name>`
-(`P-SB-03-01-02-row`), the kind of its scenario and its criticality. A testcase declares both by its info lines:
+(`P-TC-03-01-02-row`), the kind of its scenario and its criticality. A testcase declares both by its info lines:
 
 ```yaml
 info:

@@ -119,15 +119,15 @@ func TestSaveWritesTree(t *testing.T) {
 	}
 }
 
-const attrTrace = `{"batches":[{"resource":{"attributes":[{"key":"service.name","value":{"stringValue":"svc-crawler"}}]},
+const attrTrace = `{"batches":[{"resource":{"attributes":[{"key":"service.name","value":{"stringValue":"svc-jobs"}}]},
  "scopeSpans":[{"spans":[
   {"spanId":"a","name":"Publish","startTimeUnixNano":"1","endTimeUnixNano":"2","attributes":[
-   {"key":"messaging.destination","value":{"stringValue":"crawler.tasks"}},{"key":"rows","value":{"intValue":"3"}},{"key":"retry","value":{"boolValue":false}}]},
+   {"key":"messaging.destination","value":{"stringValue":"jobs.tasks"}},{"key":"rows","value":{"intValue":"3"}},{"key":"retry","value":{"boolValue":false}}]},
   {"spanId":"b","parentSpanId":"a","name":"Store","startTimeUnixNano":"3","endTimeUnixNano":"4","status":{"code":2,"message":"timeout"}}]}]}]}`
 
 func TestSpanLines(t *testing.T) {
 	got := SpanLines([]byte(attrTrace))
-	want := []string{"svc-crawler · Publish · ✅ · messaging.destination=crawler.tasks · retry=false · rows=3", "svc-crawler · Store · ❌ timeout"}
+	want := []string{"svc-jobs · Publish · ✅ · messaging.destination=jobs.tasks · retry=false · rows=3", "svc-jobs · Store · ❌ timeout"}
 	if len(got) != 2 || got[0] != want[0] || got[1] != want[1] {
 		t.Fatalf("lines %q", got)
 	}
@@ -140,7 +140,7 @@ func TestMismatch(t *testing.T) {
 		t.Fatalf("all hold, got %q %v", m, err)
 	}
 	m, err = Mismatch(lines, Checks{Contains: []string{"rows=4"}, NotContains: []string{"timeout"}, Matches: []string{`^svc-a`}})
-	want := "no span contains \"rows=4\"\nspan \"svc-crawler · Store · ❌ timeout\" contains \"timeout\"\nno span matches \"^svc-a\""
+	want := "no span contains \"rows=4\"\nspan \"svc-jobs · Store · ❌ timeout\" contains \"timeout\"\nno span matches \"^svc-a\""
 	if err != nil || m != want {
 		t.Fatalf("mismatch %q %v", m, err)
 	}
@@ -153,12 +153,12 @@ func TestRunChecksTheSavedTrace(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) { _, _ = w.Write([]byte(attrTrace)) }))
 	defer srv.Close()
 	step := map[string]interface{}{"trace_id": "0123456789abcdef0123456789abcdef", "tempo_url": srv.URL, "trace_dir": t.TempDir(),
-		"contains": []string{"messaging.destination=crawler.tasks"}, "not_contains": []string{"❌"}}
+		"contains": []string{"messaging.destination=jobs.tasks"}, "not_contains": []string{"❌"}}
 	out, err := Executor{}.Run(context.Background(), step)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if m := out.(Result).Mismatch; m != "span \"svc-crawler · Store · ❌ timeout\" contains \"❌\"" {
+	if m := out.(Result).Mismatch; m != "span \"svc-jobs · Store · ❌ timeout\" contains \"❌\"" {
 		t.Fatalf("mismatch %q", m)
 	}
 }

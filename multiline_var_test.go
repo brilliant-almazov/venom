@@ -33,7 +33,7 @@ testcases:
 - name: lines
   steps:
   - type: recorder
-    value: "  ✗ rabbitmq 0.31 s\n  ✗ svc-billing-server 1.20 s"
+    value: "  ✗ rabbitmq 0.31 s\n  ✗ svc-orders-server 1.20 s"
     vars:
       before:
         from: value
@@ -51,6 +51,6 @@ testcases:
 	require.NoError(t, v.Parse(ctx, []string{file}))
 	require.NoError(t, v.Process(ctx, []string{file}))
 	require.Len(t, seen, 3)
-	assert.Equal(t, "  ✗ rabbitmq 0.31 s\n  ✗ svc-billing-server 1.20 s", seen[1], "a two-line var reaches the step field with its newline")
+	assert.Equal(t, "  ✗ rabbitmq 0.31 s\n  ✗ svc-orders-server 1.20 s", seen[1], "a two-line var reaches the step field with its newline")
 	assert.Equal(t, "tab\tand \"quote\"", seen[2])
 }

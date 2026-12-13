@@ -157,7 +157,7 @@ func protocolKeys(b *strings.Builder, info map[string][]string, keys ...string) 
 }
 
 // protocolPreconditionLine reads the precondition line of a read step, the one form of the scenario template
-// (scenarios/TEMPLATE.*.yml of cgw-qa-scenarios): "precondition: <entity> · <key> present|absent — <what is read>".
+// (scenarios/TEMPLATE.*.yml of suites-repo): "precondition: <entity> · <key> present|absent — <what is read>".
 var protocolPreconditionLine = regexp.MustCompile(`^\s*precondition\s*:\s*(.+?)\s*·\s*(.+?)\s+(present|absent)(?:\s+—.*?)?(?:\s+\([^()]+:\d+\))?\s*$`)
 
 type protocolPresenceRow struct {
@@ -512,7 +512,7 @@ func protocolVerdict(tc *TestCase) string {
 	return b.String()
 }
 
-// protocolDBReads are the database reads of a testcase whose call carries no trace (the monolith): each sql step with
+// protocolDBReads are the database reads of a testcase whose call carries no trace (the legacy): each sql step with
 // its commands and the rows it read, in the place of the span tree.
 func protocolDBReads(tc *TestCase) string {
 	var b strings.Builder

@@ -30,12 +30,12 @@ func writeFake(t *testing.T) string {
 }
 
 func TestCliArgvFromFields(t *testing.T) {
-	out, err := New().Run(context.Background(), venom.TestStep{"bin": writeFake(t), "action": "service on", "args": []string{"svc-billing-server", "--apply"}, "env": "stand-1"})
+	out, err := New().Run(context.Background(), venom.TestStep{"bin": writeFake(t), "action": "service on", "args": []string{"svc-orders-server", "--apply"}, "env": "stand-1"})
 	require.NoError(t, err)
 	r := out.(Result)
 	assert.Equal(t, "0", r.Code)
-	assert.Equal(t, `["service","on","svc-billing-server","--apply","--env","stand-1"]`, r.Systemout)
-	assert.Equal(t, []interface{}{"service", "on", "svc-billing-server", "--apply", "--env", "stand-1"}, r.SystemoutJSON)
+	assert.Equal(t, `["service","on","svc-orders-server","--apply","--env","stand-1"]`, r.Systemout)
+	assert.Equal(t, []interface{}{"service", "on", "svc-orders-server", "--apply", "--env", "stand-1"}, r.SystemoutJSON)
 	assert.Equal(t, "warn", r.Systemerr)
 }
 
@@ -81,7 +81,7 @@ func TestStandStatusArgv(t *testing.T) {
 // fakeHealth prints health rows, the red ones with a mark and a duration.
 const fakeHealth = `#!/bin/sh
 echo "  ✓ postgres 0.10 s"
-echo "  ✗ svc-billing-server 1.20 s"
+echo "  ✗ svc-orders-server 1.20 s"
 echo "  ✗ rabbitmq 0.31 s" >&2
 `
 
@@ -91,8 +91,8 @@ func TestCliHealthRed(t *testing.T) {
 	out, err := New().Run(context.Background(), venom.TestStep{"bin": bin, "action": "health", "env": "s", "baseline": "✗ rabbitmq 0.02 s\n  ✓ postgres 0.1 s"})
 	require.NoError(t, err)
 	r := out.(Result)
-	assert.Equal(t, "✗ rabbitmq\n✗ svc-billing-server", r.Red, "the red rows of systemout and systemerr, normalised and sorted")
-	assert.Equal(t, "✗ svc-billing-server", r.RedNew, "only the rows not red in the baseline")
+	assert.Equal(t, "✗ rabbitmq\n✗ svc-orders-server", r.Red, "the red rows of systemout and systemerr, normalised and sorted")
+	assert.Equal(t, "✗ svc-orders-server", r.RedNew, "only the rows not red in the baseline")
 }
 
 func TestCliRedOnlyForHealth(t *testing.T) {

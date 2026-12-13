@@ -11,7 +11,7 @@ func TestWithHostSuffix(t *testing.T) {
 	defer func() { hostsuffix.Lookup = old }()
 	hostsuffix.Lookup = func(string) bool { return true }
 	cases := map[[2]string]string{
-		{"svc-tool-server:50051", "cgw-crawler-chain.orb.local"}: "svc-tool-server.cgw-crawler-chain.orb.local:50051",
+		{"svc-tool-server:50051", "stack.orb.local"}: "svc-tool-server.stack.orb.local:50051",
 		{"svc-tool-server:50051", ""}:                            "svc-tool-server:50051",
 		{"a.b:1", "x.local"}:                                     "a.b:1",
 		{"localhost:1", "x.local"}:                               "localhost:1",

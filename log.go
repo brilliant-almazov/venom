@@ -75,7 +75,7 @@ var (
 
 // maskCredentials hides a credential no testsuite declares as a secret: the password of a URL with userinfo (a
 // database DSN, postgresql://postgres:<password>@host), a JWT (a gateway token), a Supabase API key and the value of
-// every header, field or var named as a credential. Run 16-4 of cgw-qa-scenarios carried the DSN and the tokens in
+// every header, field or var named as a credential. Run 16-4 of suites-repo carried the DSN and the tokens in
 // test_results_*.json, 52 times in one file; run 17-5 carried the Supabase Apikey in its protocols and io.jsonl.
 func maskCredentials(s string) string {
 	s = credentialURL.ReplaceAllString(s, "${1}"+SecretMark+"@")

@@ -1,5 +1,5 @@
 {
-  "query": "q=%7Bresource.service.name%3D%22svc-crawler%22%7D",
+  "query": "q=%7Bresource.service.name%3D%22svc-jobs%22%7D",
   "result": {
     "trace_id": "",
     "trace_saved": "no",

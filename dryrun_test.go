@@ -38,18 +38,18 @@ steps:
   code: 200
 `
 
-// A suite in scenarios/billing/account finds the executors of scenarios/lib with no --lib-dir (run 16-4: «user executor
+// A suite in scenarios/orders/account finds the executors of scenarios/lib with no --lib-dir (run 16-4: «user executor
 // "trace_save" not found - loaded executors are: []»).
 func TestUserExecutorLibFoundUpFromSuite(t *testing.T) {
 	root := t.TempDir()
 	writeTree(t, root, map[string]string{
 		".git/HEAD":                               "ref: refs/heads/master\n",
 		"scenarios/lib/trace_save.yml":            libSave,
-		"scenarios/billing/account/suite.yml":     "name: suite\ntestcases:\n- name: a\n  steps:\n  - type: trace_save\n    trace_id: x\n",
-		"scenarios/billing/account/lib/other.yml": "executor: other\nsteps:\n- type: caller\n  code: 200\n",
+		"scenarios/orders/account/suite.yml":     "name: suite\ntestcases:\n- name: a\n  steps:\n  - type: trace_save\n    trace_id: x\n",
+		"scenarios/orders/account/lib/other.yml": "executor: other\nsteps:\n- type: caller\n  code: 200\n",
 	})
 	v := newTestVenom(t)
-	require.NoError(t, v.Parse(context.Background(), []string{filepath.Join(root, "scenarios/billing/account/suite.yml")}))
+	require.NoError(t, v.Parse(context.Background(), []string{filepath.Join(root, "scenarios/orders/account/suite.yml")}))
 	assert.Contains(t, v.executorsUser, "trace_save")
 	assert.Contains(t, v.executorsUser, "other")
 }
@@ -60,13 +60,13 @@ func TestUserExecutorNearestLibWins(t *testing.T) {
 	writeTree(t, root, map[string]string{
 		".git/HEAD":                    "ref: refs/heads/master\n",
 		"scenarios/lib/trace_save.yml": libSave,
-		"scenarios/billing/lib/a.yml":  strings.Replace(libSave, "code: 200", "code: 201", 1),
-		"scenarios/billing/suite.yml":  "name: suite\ntestcases:\n- name: a\n  steps:\n  - type: trace_save\n",
+		"scenarios/orders/lib/a.yml":  strings.Replace(libSave, "code: 200", "code: 201", 1),
+		"scenarios/orders/suite.yml":  "name: suite\ntestcases:\n- name: a\n  steps:\n  - type: trace_save\n",
 	})
 	v := newTestVenom(t)
-	require.NoError(t, v.Parse(context.Background(), []string{filepath.Join(root, "scenarios/billing/suite.yml")}))
+	require.NoError(t, v.Parse(context.Background(), []string{filepath.Join(root, "scenarios/orders/suite.yml")}))
 	ux := v.executorsUser["trace_save"].(UserExecutor)
-	real, err := filepath.EvalSymlinks(filepath.Join(root, "scenarios/billing/lib/a.yml"))
+	real, err := filepath.EvalSymlinks(filepath.Join(root, "scenarios/orders/lib/a.yml"))
 	require.NoError(t, err)
 	assert.Equal(t, real, ux.Filename)
 }
@@ -77,11 +77,11 @@ func TestUserExecutorSymlinkedLib(t *testing.T) {
 	writeTree(t, root, map[string]string{
 		".git/HEAD":                   "ref: refs/heads/master\n",
 		"shared/trace_save.yml":       libSave,
-		"scenarios/billing/suite.yml": "name: suite\ntestcases:\n- name: a\n  steps:\n  - type: trace_save\n",
+		"scenarios/orders/suite.yml": "name: suite\ntestcases:\n- name: a\n  steps:\n  - type: trace_save\n",
 	})
 	require.NoError(t, os.Symlink(filepath.Join(root, "shared"), filepath.Join(root, "scenarios", "lib")))
 	v := newTestVenom(t)
-	require.NoError(t, v.Parse(context.Background(), []string{filepath.Join(root, "scenarios/billing/suite.yml")}))
+	require.NoError(t, v.Parse(context.Background(), []string{filepath.Join(root, "scenarios/orders/suite.yml")}))
 	assert.Contains(t, v.executorsUser, "trace_save")
 }
 
@@ -91,11 +91,11 @@ func TestUserExecutorLibStopsAtRepoRoot(t *testing.T) {
 	writeTree(t, root, map[string]string{
 		"lib/outside.yml":                  "executor: outside\nsteps:\n- type: caller\n  code: 200\n",
 		"repo/.git/HEAD":                   "ref: refs/heads/master\n",
-		"repo/scenarios/billing/suite.yml": "name: suite\ntestcases:\n- name: a\n  steps:\n  - type: caller\n    code: 200\n",
+		"repo/scenarios/orders/suite.yml": "name: suite\ntestcases:\n- name: a\n  steps:\n  - type: caller\n    code: 200\n",
 	})
-	assert.Empty(t, suiteLibDirs(filepath.Join(root, "repo/scenarios/billing"), ""))
+	assert.Empty(t, suiteLibDirs(filepath.Join(root, "repo/scenarios/orders"), ""))
 	v := newTestVenom(t)
-	require.NoError(t, v.Parse(context.Background(), []string{filepath.Join(root, "repo/scenarios/billing/suite.yml")}))
+	require.NoError(t, v.Parse(context.Background(), []string{filepath.Join(root, "repo/scenarios/orders/suite.yml")}))
 	assert.NotContains(t, v.executorsUser, "outside")
 }
 
@@ -113,7 +113,7 @@ func dryRun(t *testing.T, files map[string]string, suite string) error {
 func TestDryRunGreen(t *testing.T) {
 	err := dryRun(t, map[string]string{
 		"scenarios/lib/trace_save.yml": libSave,
-		"scenarios/billing/suite.yml": `name: suite
+		"scenarios/orders/suite.yml": `name: suite
 vars:
   account: 7
 testcases:
@@ -140,13 +140,13 @@ testcases:
     code: 200
     url: '{{.create.id}}'
 `,
-	}, "scenarios/billing/suite.yml")
+	}, "scenarios/orders/suite.yml")
 	require.NoError(t, err)
 }
 
 func TestDryRunUnsetVarNamedByLine(t *testing.T) {
 	err := dryRun(t, map[string]string{
-		"scenarios/billing/suite.yml": `name: suite
+		"scenarios/orders/suite.yml": `name: suite
 testcases:
 - name: create
   steps:
@@ -156,7 +156,7 @@ testcases:
     code: 200
     url: '{{.gw_url}}/accounts/{{.account_id}}'
 `,
-	}, "scenarios/billing/suite.yml")
+	}, "scenarios/orders/suite.yml")
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "suite.yml:9: testcase \"create\" step 2: {{.account_id}} is set by no var")
 }
@@ -227,21 +227,21 @@ func dryRunForm(t *testing.T, dir, name string) error {
 
 // A testcase of check and wait steps only ends with no call (run 16-6: «no trace: the testcase has no call»).
 func TestDryRunTestCaseWithNoCall(t *testing.T) {
-	err := dryRunForm(t, "scenarios/billing", "no-call.yml")
+	err := dryRunForm(t, "scenarios/orders", "no-call.yml")
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), `no-call.yml:3: testcase "S-049 snapshot of the condition": testcase has no call step`)
 }
 
 // A failed Must… before the first call stops the testcase before the call (run 16-6, S-062…S-066).
 func TestDryRunMustBeforeCall(t *testing.T) {
-	err := dryRunForm(t, "scenarios/billing", "must-before-call.yml")
+	err := dryRunForm(t, "scenarios/orders", "must-before-call.yml")
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), `must-before-call.yml:9: testcase "S-062 currency pair": step 2 asserts MustNotEqual before the first call`)
 }
 
 // A call, trace_save and then Must… is green; a setup or teardown testcase is not checked, whatever its case.
 func TestDryRunCallThenMustGreen(t *testing.T) {
-	require.NoError(t, dryRunForm(t, "scenarios/billing", "green.yml"))
+	require.NoError(t, dryRunForm(t, "scenarios/orders", "green.yml"))
 }
 
 // The files of scenarios/preflight are not checked.
@@ -251,30 +251,30 @@ func TestDryRunPreflightNotChecked(t *testing.T) {
 
 func TestMaskCredentials(t *testing.T) {
 	jwt := "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2lnbmF0dXJl"
-	in := "dsn postgresql://postgres:s3cr3t@pg-billing:5432/billing?sslmode=disable token Bearer " + jwt
+	in := "dsn postgresql://postgres:s3cr3t@pg-orders:5432/orders?sslmode=disable token Bearer " + jwt
 	out := maskCredentials(in)
 	assert.NotContains(t, out, "s3cr3t")
 	assert.NotContains(t, out, jwt)
-	assert.Contains(t, out, "postgresql://postgres:"+SecretMark+"@pg-billing:5432/billing")
-	assert.Equal(t, "http://gw/v1/accounts", maskCredentials("http://gw/v1/accounts"))
+	assert.Contains(t, out, "postgresql://postgres:"+SecretMark+"@pg-orders:5432/orders")
+	assert.Equal(t, "http://gw/api/accounts", maskCredentials("http://gw/api/accounts"))
 }
 
 // No secret declared: the DSN and the JWT of the vars do not reach the JSON output (run 16-4: 52 in one file).
 func TestOutputMasksCredentialsWithNoSecret(t *testing.T) {
 	jwt := "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2lnbmF0dXJl"
-	dsn := "postgresql://postgres:s3cr3t@pg-billing:5432/billing"
+	dsn := "postgresql://postgres:s3cr3t@pg-orders:5432/orders"
 	dir := t.TempDir()
 	v := newTestVenom(t)
 	v.OutputDir = dir
 	v.OutputFormat = "json"
 	v.Tests.TestSuites = []TestSuite{{
 		Name: "suite", Filepath: "suite.yml",
-		Vars: H{"billing_pg_dsn": dsn, "gw_token": jwt, "n": 7},
+		Vars: H{"orders_pg_dsn": dsn, "gw_token": jwt, "n": 7},
 		TestCases: []TestCase{{
 			TestCaseInput: TestCaseInput{Name: "a", Vars: H{"gw_admin_token": jwt}},
 			IsEvaluated:   true,
 			TestStepResults: []TestStepResult{{
-				InputVars:    map[string]string{"billing_pg_dsn": dsn},
+				InputVars:    map[string]string{"orders_pg_dsn": dsn},
 				ComputedVars: H{"result.systemout": "Bearer " + jwt},
 				Interpolated: []byte("dsn: " + dsn),
 				Errors:       []Failure{{Value: "connect " + dsn + " failed"}},
@@ -299,7 +299,7 @@ testcases:
   steps:
   - type: caller
     code: 200
-    url: /v1/accounts/1
+    url: /api/accounts/1
     trace_dir: %s
   - type: gateway
     code: 403

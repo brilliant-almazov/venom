@@ -8,10 +8,10 @@ import (
 	"testing"
 )
 
-// joinTrace has two span sets: Dial spans of svc-crawler carry the unit inside arg.req, INSERT spans of svc-store
+// joinTrace has two span sets: Dial spans of svc-jobs carry the unit inside arg.req, INSERT spans of svc-store
 // carry it as arg.3; u-1 is on both sides, u-2 only on the left (its arg.3 is on a SELECT span).
 const joinTrace = `{"batches":[
-{"resource":{"attributes":[{"key":"service.name","value":{"stringValue":"svc-crawler"}}]},
+{"resource":{"attributes":[{"key":"service.name","value":{"stringValue":"svc-jobs"}}]},
  "scopeSpans":[{"spans":[
   {"spanId":"a","name":"Dial","startTimeUnixNano":"1","endTimeUnixNano":"2","attributes":[{"key":"arg.req","value":{"stringValue":"{\"unit\":\"u-1\"}"}}]},
   {"spanId":"b","name":"Dial","startTimeUnixNano":"3","endTimeUnixNano":"4","attributes":[{"key":"arg.req","value":{"stringValue":"{\"unit\":\"u-2\"}"}}]}]}]},
