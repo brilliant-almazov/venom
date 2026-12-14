@@ -73,6 +73,41 @@ func TestMetaFilterMatches(t *testing.T) {
 	}
 }
 
+func TestMetaFilterIsCaseSensitive(t *testing.T) {
+	for text, want := range map[string]bool{
+		"owner.team=core":  true,
+		"owner.team=Core":  false,
+		"Owner.team=core":  false,
+		"title~Login":      false,
+		"tags=SMOKE":       false,
+		"flaky=False":      false,
+		"title=login flow": true,
+	} {
+		f, err := parseMetaFilter(text)
+		require.NoError(t, err, text)
+		assert.Equal(t, want, f.matches(metaFixture()), text)
+	}
+}
+
+func TestMetaFilterIssueExample(t *testing.T) {
+	m := mergeMeta(
+		Meta{"boundary": "entry", "owner-team": "alpha", "anything": []interface{}{"a", "b", "c"}},
+		Meta{"feature": "items", "crit": float64(8), "nested": map[interface{}]interface{}{"region": "eu", "tier": float64(2)}},
+	)
+
+	filters, err := parseMetaFilters([]string{"feature=items", "crit>=8", "nested.region=eu", "owner-team=alpha", "anything=b"})
+	require.NoError(t, err)
+
+	_, mismatch := firstMismatch(m, filters)
+	assert.False(t, mismatch)
+
+	filters, err = parseMetaFilters([]string{"feature=items", "crit>8"})
+	require.NoError(t, err)
+
+	_, mismatch = firstMismatch(m, filters)
+	assert.True(t, mismatch)
+}
+
 func TestMetaFilterRejectsMissingKeyOrOperator(t *testing.T) {
 	for _, text := range []string{"priority", "=2", ""} {
 		_, err := parseMetaFilter(text)

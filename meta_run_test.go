@@ -97,6 +97,24 @@ func TestMetaRunSelectsReportsAndWritesProtocol(t *testing.T) {
 	assert.Contains(t, protocol, "## Metadata\n\n- area: billing\n- owner.team: edge\n- priority: 1\n- tags: smoke\n- tags: api\n")
 }
 
+func TestMetaRunMalformedExpressionStopsTheRun(t *testing.T) {
+	dir := t.TempDir()
+	suite := filepath.Join(dir, "meta.yml")
+	require.NoError(t, os.WriteFile(suite, []byte(metaSuite), 0o644))
+	testLoggerOnce.Do(func() { InitTestLogger(t) })
+
+	var seen []string
+
+	v := New()
+	v.RegisterExecutorBuiltin("recorder", recordExecutor{mu: &sync.Mutex{}, seen: &seen})
+	v.OutputDir = dir
+	v.MetaFilters = []string{"tags=smoke", "priority"}
+
+	err := v.Parse(context.Background(), []string{suite})
+	require.ErrorIs(t, err, ErrBadMetaFilter)
+	assert.Empty(t, seen, "a malformed --meta expression runs nothing")
+}
+
 func TestMetaRunJSONCarriesTheMergedMap(t *testing.T) {
 	dir, seen := metaRun(t, "json")
 	assert.Equal(t, []string{"smoke", "slow", "plain"}, seen, "no --meta runs everything, unknown keys included")

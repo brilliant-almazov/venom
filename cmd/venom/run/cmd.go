@@ -36,7 +36,7 @@ var (
 	runDir         string
 	testCaseNames  []string
 	metaFilters    []string
-	htmlReport    bool
+	htmlReport     bool
 	stopOnFailure  bool
 	dryRun         bool
 	parallel       int = 1
@@ -52,7 +52,7 @@ var (
 	runDirFlag         *string
 	testCaseNamesFlag  *[]string
 	metaFiltersFlag    *[]string
-	stopOnFailureFlag *bool
+	stopOnFailureFlag  *bool
 	dryRunFlag         *bool
 	parallelFlag       *int
 	parallelSuitesFlag *int
