@@ -215,14 +215,15 @@ func outputXMLFormat(tests Tests, verbose int) ([]byte, error) {
 			}
 
 			tcXML := TestCaseXML{
-				Classname: ts.Filename,
-				Errors:    failuresXML,
-				Name:      tc.Name,
-				Skipped:   tc.Skipped,
-				Systemout: systemout,
-				Systemerr: systemerr,
-				Time:      tc.Duration,
-				ID:        tc.ID,
+				Classname:  ts.Filename,
+				Errors:     failuresXML,
+				Name:       tc.Name,
+				Skipped:    tc.Skipped,
+				Systemout:  systemout,
+				Systemerr:  systemerr,
+				Time:       tc.Duration,
+				ID:         tc.ID,
+				Properties: metaProperties(tc.Meta),
 			}
 			tsXML.TestCases = append(tsXML.TestCases, tcXML)
 		}

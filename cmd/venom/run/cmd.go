@@ -35,7 +35,8 @@ var (
 	protocolDir    string
 	runDir         string
 	testCaseNames  []string
-	htmlReport     bool
+	metaFilters    []string
+	htmlReport    bool
 	stopOnFailure  bool
 	dryRun         bool
 	parallel       int = 1
@@ -50,7 +51,8 @@ var (
 	protocolDirFlag    *string
 	runDirFlag         *string
 	testCaseNamesFlag  *[]string
-	stopOnFailureFlag  *bool
+	metaFiltersFlag    *[]string
+	stopOnFailureFlag *bool
 	dryRunFlag         *bool
 	parallelFlag       *int
 	parallelSuitesFlag *int
@@ -79,6 +81,9 @@ func init() {
 	testCaseNamesFlag = Cmd.Flags().StringArray("testcase", nil, "--testcase <name>: run only this testcase of the testsuites given, by its name; "+
 		"repeat the flag for several. The setup… and teardown… testcases of its testsuite and every earlier testcase whose vars it reads run too; "+
 		"a testsuite holding none of the names does not run. A name matching no testcase exits 2")
+	metaFiltersFlag = Cmd.Flags().StringArray("meta", nil, "--meta key=value: run only the testcases whose meta matches; "+
+		"a nested key is written with dots (owner.team), a list matches when one item does, operators = != >= <= > < on numbers and ~ for a substring; "+
+		"repeat the flag for several, all must match. A testcase that does not match is skipped, not failed")
 	outputDirFlag = Cmd.PersistentFlags().String("output-dir", "", "Output Directory: create tests results file inside this directory")
 	libDirFlag = Cmd.PersistentFlags().String("lib-dir", "", "Lib Directory: can contain user executors. example:/etc/venom/lib:$HOME/venom.d/lib")
 	protocolDirFlag = Cmd.PersistentFlags().String("protocol-dir", "", "Protocol Directory: one <testsuite>/<testcase>.md per testcase, whatever its outcome — expected and wrong behaviour from the info lines, the last call, its span tree, the verdict with every failed assertion. Env: VENOM_PROTOCOL_DIR")
@@ -167,6 +172,10 @@ func initFromCommandArguments(f *pflag.Flag) {
 	case "testcase":
 		if testCaseNamesFlag != nil {
 			testCaseNames = *testCaseNamesFlag
+		}
+	case "meta":
+		if metaFiltersFlag != nil {
+			metaFilters = *metaFiltersFlag
 		}
 	}
 }
@@ -451,6 +460,7 @@ var Cmd = &cobra.Command{
 		v.StopOnFailure = stopOnFailure
 		v.DryRun = dryRun
 		v.TestCaseNames = testCaseNames
+		v.MetaFilters = metaFilters
 		v.Parallel = parallel
 		v.ParallelSuites = parallelSuites
 		v.HtmlReport = htmlReport

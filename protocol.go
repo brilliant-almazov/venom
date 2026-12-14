@@ -66,6 +66,7 @@ func protocolText(ts *TestSuite, tc *TestCase) string {
 	info := protocolInfo(tc)
 	var b strings.Builder
 	fmt.Fprintf(&b, "# %s\n\nFile: `%s`\n\n", tc.Name, ts.Filepath)
+	b.WriteString(protocolMeta(tc.Meta))
 
 	b.WriteString(protocolHeadRight + "\n\n")
 	protocolKeys(&b, info, "happens", "expect", "right", "norm")
