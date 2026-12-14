@@ -93,6 +93,10 @@ func (v *Venom) Parse(ctx context.Context, path []string) error {
 		return err
 	}
 
+	if err := v.selectByMeta(); err != nil {
+		return err
+	}
+
 	err = v.registerUserExecutors(ctx)
 	if err != nil {
 		return errors.Wrapf(err, "unable to register user executors")

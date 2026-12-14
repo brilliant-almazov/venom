@@ -108,6 +108,7 @@ type TestSuiteInput struct {
 	TestCases   []TestCaseInput `json:"testcases" yaml:"testcases"`
 	Vars        H               `json:"vars" yaml:"vars"`
 	Secrets     []string        `json:"secrets" yaml:"secrets"`
+	Meta        Meta            `json:"meta" yaml:"meta"`
 }
 
 type TestSuite struct {
@@ -116,6 +117,7 @@ type TestSuite struct {
 	TestCases   []TestCase `json:"testcases" yaml:"testcases"`
 	Vars        H          `json:"vars" yaml:"vars"`
 	Secrets     []string   `json:"secrets" yaml:"secrets"`
+	Meta        Meta       `json:"meta,omitempty" yaml:"meta,omitempty"`
 
 	// computed
 	ShortName    string `json:"shortname" yaml:"-"`
@@ -146,6 +148,19 @@ type TestCaseXML struct {
 	Systemerr InnerResult  `xml:"system-err,omitempty" json:"systemerr" yaml:"systemerr,omitempty"`
 	Time      float64      `xml:"time,attr,omitempty" json:"time" yaml:"time,omitempty"`
 	ID        string       `xml:"id,attr,omitempty" json:"id" yaml:"id"`
+	// Properties are the meta of the testcase, one property per leaf (meta_pairs.go).
+	Properties *PropertiesXML `xml:"properties,omitempty" json:"properties,omitempty" yaml:"properties,omitempty"`
+}
+
+// PropertiesXML is the <properties> block of a testcase.
+type PropertiesXML struct {
+	Properties []PropertyXML `xml:"property" json:"properties" yaml:"properties"`
+}
+
+// PropertyXML is one <property name value> of a testcase.
+type PropertyXML struct {
+	Name  string `xml:"name,attr" json:"name" yaml:"name"`
+	Value string `xml:"value,attr" json:"value" yaml:"value"`
 }
 
 type TestCaseInput struct {
@@ -156,6 +171,8 @@ type TestCaseInput struct {
 	ID           string            `json:"id" yaml:"id"`
 	// Info lines of the testcase itself, "key: value", printed into its protocol with the info lines of its steps.
 	Info []string `json:"info" yaml:"info"`
+	// Meta is the free-form map of the testcase; once read it holds the testsuite map with the testcase keys over it.
+	Meta Meta `json:"meta,omitempty" yaml:"meta,omitempty"`
 }
 
 type TestCase struct {

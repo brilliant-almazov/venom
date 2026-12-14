@@ -808,6 +808,57 @@ A testsuite holding an `env_set` step runs its testcases in order (`--parallel` 
 (`--parallel-suites` ignored): the restarted service is shared. Point tests: `env_reset_test.go`,
 `executors/cli/env_set_test.go`.
 
+## 34. Free-form tags on a testsuite and a testcase: `meta:`, `--meta key=value`
+
+A testsuite and every testcase carry `meta:`, a map of any keys, any number of them, any value type: string, number,
+bool, list, nested map. No key is reserved or required. A testcase takes the map of its testsuite, its own keys over
+it. A file without `meta:` runs as before.
+
+```yaml
+name: orders
+meta:
+  area: orders
+  owner:
+    team: core
+testcases:
+  - name: create an order
+    meta:
+      tags: [smoke, api]
+      priority: 1
+      owner:
+        team: edge
+    steps:
+      - type: http
+        method: POST
+        url: https://example.com/orders
+        assertions:
+          - result.statuscode ShouldEqual 201
+```
+
+| where | what |
+| -- | -- |
+| protocol | a `## Metadata` section after the `File:` line, one `- name: value` line per leaf; no section when the map is empty |
+| xunit (`--format=xml`) | `<properties>` of the testcase, one `<property name value>` per leaf: nested keys joined with dots (`owner.team`), one property per list item |
+| JSON (`--format=json`) | the merged `meta` map on the testcase object, as written |
+
+```bash
+venom run cases/ --meta tags=smoke                      # list membership
+venom run cases/ --meta owner.team=edge                 # nested key
+venom run cases/ --meta priority'<=2' --meta area=orders  # numbers, several flags combine with AND
+venom run cases/ --meta title~refund                    # substring
+```
+
+| rule | |
+| -- | -- |
+| operators | `=`, `!=`, `>=`, `<=`, `>`, `<` (both sides numbers), `~` (substring) |
+| key | dots walk nested maps; a top-level key holding dots matches as written when no such path exists |
+| list | matches when one item matches; `!=` matches when no item equals the value |
+| absent key | `!=` matches, every other operator does not |
+| no match | the testcase is skipped, not failed: skip reason `meta: does not match --meta <expression>` |
+| bad expression | no key or no operator: the run stops with `bad --meta expression` |
+
+Point tests: `meta_test.go`, `meta_run_test.go`.
+
 ## Build
 
 ```bash

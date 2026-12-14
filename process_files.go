@@ -222,6 +222,7 @@ func (v *Venom) readFiles(ctx context.Context, filesPath []string) (err error) {
 			TestCases:   make([]TestCase, len(testSuiteInput.TestCases)),
 			Vars:        testSuiteInput.Vars,
 			Secrets:     testSuiteInput.Secrets,
+			Meta:        mergeMeta(testSuiteInput.Meta, nil),
 		}
 
 		// Extract source line numbers from original YAML (before interpolation)
@@ -231,6 +232,7 @@ func (v *Venom) readFiles(ctx context.Context, filesPath []string) (err error) {
 			ts.TestCases[i] = TestCase{
 				TestCaseInput: testSuiteInput.TestCases[i],
 			}
+			ts.TestCases[i].Meta = mergeMeta(ts.Meta, testSuiteInput.TestCases[i].Meta)
 			if i < len(lineInfos) {
 				ts.TestCases[i].SourceLine = lineInfos[i].TestCaseLine
 				ts.TestCases[i].StepSourceLines = lineInfos[i].StepLines

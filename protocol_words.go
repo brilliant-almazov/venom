@@ -3,6 +3,7 @@ package venom
 // The words of a protocol, in one place: the writer prints them and the tests compare against these names. The fork
 // is English only, its protocols too (owner 2026-11-15).
 const (
+	protocolHeadMeta       = "## Metadata"
 	protocolHeadRight      = "## Expected behaviour"
 	protocolHeadWrong      = "## What is wrong"
 	protocolHeadBefore     = "## State before"

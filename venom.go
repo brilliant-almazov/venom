@@ -87,6 +87,8 @@ type Venom struct {
 	AsWritten bool
 	// TestCaseNames, when set, keeps only these testcases of the testsuites read, with what they need (select.go).
 	TestCaseNames []string
+	// MetaFilters, when set, skips every testcase whose meta does not match all these --meta expressions (meta_select.go).
+	MetaFilters []string
 	// env is the resets of the testcases running now and whether one failed (env_state.go); a pointer, so the copies
 	// a parallel run makes share it.
 	env *envState
