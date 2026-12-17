@@ -118,6 +118,8 @@ type customHandler struct {
 	target    *Result
 	err       error
 	method    *desc.MethodDescriptor
+	// messages holds every response message of the call, in the order received.
+	messages []string
 }
 
 // OnResolveMethod is called with a descriptor of the method that is being invoked.
@@ -138,7 +140,17 @@ func (c *customHandler) OnReceiveResponse(msg proto.Message) {
 		c.err = err
 		return
 	}
-	c.target.Systemout = res
+	c.messages = append(c.messages, res)
+	c.target.Systemout = joinMessages(c.messages)
+}
+
+// joinMessages keeps every message of a server stream: one message stays as it is, two or more become a JSON array
+// in the order received, so systemoutjson holds them all and no message is lost to the next one.
+func joinMessages(messages []string) string {
+	if len(messages) == 1 {
+		return messages[0]
+	}
+	return "[" + strings.Join(messages, ",") + "]"
 }
 
 // OnReceiveTrailers is called when response trailers and final RPC status have been received.
